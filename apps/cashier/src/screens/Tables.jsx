@@ -39,6 +39,9 @@ export default function Tables() {
   const [confirmOut, setConfirmOut] = useState(false);
 
   const load = async () => setTables(await api.get('/tables'));
+  // الوقت على الكارت بيتحسب مدة من لحظة ما الطاولة اتشغلت، وبيتحدّث لوحده كل ٣٠ ثانية
+  const [nowTs, setNowTs] = useState(Date.now());
+  useEffect(() => { const iv = setInterval(() => setNowTs(Date.now()), 30000); return () => clearInterval(iv); }, []);
   useEffect(() => { api.get('/captains').then(setCaptains).catch(() => {}); }, []);
   useEffect(() => {
     load();
@@ -74,8 +77,10 @@ export default function Tables() {
     .filter(tb => !q || String(tb.name).includes(q));
   const cnt = (st) => floorTablesAll.filter(tb => tb.status === st).length;
   const busyCount = cnt('occupied') + cnt('bill');
+  // كل أرقام سطر الإحصائيات من نفس المصدر: مقاعد الطاولات نفسها
+  const totalSeats = floorTablesAll.reduce((a, tb) => a + (tb.seats || 0), 0);
   const busySeats = floorTablesAll.filter(tb => tb.status !== 'free').reduce((a, tb) => a + (tb.seats || 0), 0);
-  const occupancyPct = floorTablesAll.length ? Math.round((busyCount / floorTablesAll.length) * 100) : 0;
+  const occupancyPct = totalSeats ? Math.round((busySeats / totalSeats) * 100) : 0;
   const avgSeats = busyCount ? Math.round((busySeats / busyCount) * 10) / 10 : 0;
   const floorCount = (fid) => { const l = tables.filter(tb => (tb.floor || 1) === fid); return `${l.filter(tb => tb.status !== 'free').length}/${l.length}`; };
   // alerts tied to real order state: occupied but check never printed; kitchen done but not settled
@@ -149,7 +154,6 @@ export default function Tables() {
       <div className="tables-topbar">
         <div>
           <h1 className="page-title" style={{ margin: 0 }}>{t('tables')}</h1>
-          <p className="page-sub" style={{ margin: 0 }}>{user?.name || ''}</p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button className="btn btn-ghost btn-sm icon-btn" title={t('refresh')} onClick={() => { load(); loadWaste(); }}><Icon name="sync" size={17} /></button>
@@ -215,7 +219,7 @@ export default function Tables() {
               {tb.captain_name && <span className="t-captain">{tb.captain_name}</span>}
               {tb.open_total != null && <span className="t-total">{fmtMoney(tb.open_total)}</span>}
               {tb.open_since && (() => {
-                const mins = Math.max(0, Math.round((Date.now() - new Date(tb.open_since.replace(' ', 'T'))) / 60000));
+                const mins = Math.max(0, Math.round((nowTs - new Date(tb.open_since.replace(' ', 'T'))) / 60000));
                 const age = mins < 60 ? `${mins}${t('minutesShort')}` : `${Math.floor(mins / 60)}${t('hoursShort')} ${mins % 60}${t('minutesShort')}`;
                 const tone = mins < 30 ? 'var(--ok-ink)' : mins < 90 ? '#b45309' : 'var(--danger)';
                 return <span className="t-meta" style={{ color: tone }}><Icon name="clock" size={13} /> {age}</span>;

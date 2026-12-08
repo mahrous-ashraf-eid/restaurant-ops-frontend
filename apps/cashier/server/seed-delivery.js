@@ -102,7 +102,7 @@ export function seedDeliveryIfNeeded(db, getSetting, setSetting) {
     const sub = mkItems(oid, i);
     const total = Math.round((sub + zone.fee) * 100) / 100;
     db.prepare('UPDATE orders SET subtotal = ?, total = ? WHERE id = ?').run(sub, total, oid);
-    db.prepare("UPDATE orders SET receipt_no = ? || '-' || printf('%06d', ?) WHERE id = ?").run({ b1: 'TN', b2: 'DM', b3: 'MA', 'b4': 'NC' }[main] || 'FH', oid, oid);
+    db.prepare("UPDATE orders SET receipt_no = ? || '-' || printf('%06d', ?) WHERE id = ?").run({ b1: 'B1', b2: 'B2', b3: 'B3', 'b4': 'B4' }[main] || 'FH', oid, oid);
     if (paid && stage === 'delivered' && cod) insP.run(oid, 'cash', total, cs);
     if (paid && (!cod || stage !== 'delivered')) insP.run(oid, cod ? 'cash' : 'instapay', total, cs);
   });

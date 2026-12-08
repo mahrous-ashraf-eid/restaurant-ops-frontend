@@ -32,13 +32,14 @@ const VAT_RATE = (() => { try { const { DatabaseSync } = require('node:sqlite');
 const SERVICE_RATE = (() => { try { const { DatabaseSync } = require('node:sqlite'); const d = new DatabaseSync(path.join(process.env.FH_DATA || path.join(require('path').resolve(__dirname, '..'), 'data'), 'cashier.db')); const r = d.prepare("SELECT value FROM settings WHERE key='service_rate'").get(); d.close(); const v = Number(r && r.value); return Number.isFinite(v) && v >= 0 && v <= 50 ? v : 12; } catch (e) { return 12; } })();
 const FORCE = process.argv.includes('--force');
 // أي صف مصدره مش demo-* = بيانات مستخدم. الافتراضي إن الزرع ما يمسحهاش أبدًا.
-const BRANCHES = [['b1', 1, 'TN'], ['b2', 2, 'DM'], ['b4', 3, 'NS'], ['b3', 4, 'MN']];
+const BRANCHES = [['b1', 1, 'B1'], ['b2', 2, 'B2'], ['b4', 3, 'B4'], ['b3', 4, 'B3']];
 const DAYS = 14;
 const TARGET_TICKET = 500;
 let _seed = 20261205;
 function rnd() { _seed |= 0; _seed = _seed + 0x6D2B79F5 | 0; let t = Math.imul(_seed ^ _seed >>> 15, 1 | _seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const FOOD_PCT = 0.34;      // حصة المشتريات من إيراد الأصناف
-const PAYROLL_TARGET = 760000; // إجمالي المرتبات الشهرية المستهدف
+// v3.91: الرقم ده بيحدد نسبة العمالة من الإيراد. 760k كانت بتطلع 11.5٪ (أقل من مدى 13–15٪)، 890k بتطلع ~13.5٪
+const PAYROLL_TARGET = 890000; // إجمالي المرتبات الشهرية المستهدف
 const STAFF_PER_BRANCH = 25;
 
 function loadDb(file) {
@@ -102,7 +103,9 @@ function seedProducts(cash, dry) {
   const cats = Object.fromEntries(cash.prepare('SELECT id,name_ar FROM categories').all().map((c) => [c.id, c.name_ar]));
   const FISH = ['صواني', 'أسماك', 'قشريات', 'جمبري', 'فيليه', 'سبيط', 'طواجن', 'وجبات'];
   const LIGHT = ['أرز', 'سلطات', 'سلطل', 'شورب', 'مكرون', 'أطباق جانبية', 'الأطباق', 'المكرونة'];
-  const pct = (name) => (FISH.some((w) => name.includes(w)) ? 0.42 : LIGHT.some((w) => name.includes(w)) ? 0.27 : 0.30);
+  // v3.91: 0.42/0.27/0.30 كانت بتطلع تكلفة أكل 30٪ بالظبط، فـprime كان 43.5٪ (أقل من مدى 44–48).
+  // ٣٪ أعلى بتطلع ~31٪ تكلفة أكل و~44.5٪ prime، والاتنين جوه مداهم.
+  const pct = (name) => (FISH.some((w) => name.includes(w)) ? 0.434 : LIGHT.some((w) => name.includes(w)) ? 0.279 : 0.31);
   const rows = cash.prepare('SELECT id,price,category_id FROM products').all();
   let n = 0;
   const upd = cash.prepare('UPDATE products SET cost=? WHERE id=?');
@@ -157,9 +160,10 @@ function waitAllApps() {
     sleepMs(5000);
   }
   const d = downApps();
-  if (!readyFile()) throw new Error('المنظومة لسه بتقوم بعد 3 دقايق — شوف نافذة npm start: لازم تقول «شغال: 6 من 6» وبعدها شغّل npm run seed');
-  if (d.length) throw new Error('التطبيقات دي مش شغالة: ' + d.join(' · ') + ' — شوف نافذة npm start');
-  process.stdout.write('التطبيقات جاهزة كلها بعد ' + Math.round((Date.now() - t0) / 1000) + ' ثانية\n');
+  if (!readyFile()) throw new Error('المنظومة لسه بتقوم بعد 3 دقايق — شوف نافذة npm start وبعدها شغّل npm run seed');
+  // v3.91: تطبيق واقف مش بيمنع الزرع — بنزرع اللي قاعد شغال، واللي واقف بيتخطى بسطر واضح
+  if (d.length) process.stdout.write('ناقص: ' + d.join(' · ') + ' — هزرع اللي شغال، والباقي هيتخطى\n');
+  else process.stdout.write('التطبيقات جاهزة كلها بعد ' + Math.round((Date.now() - t0) / 1000) + ' ثانية\n');
 }
 
 function markSupplies(cash, dry) {
@@ -507,18 +511,64 @@ function seedEmployees(taqum, dry) {
   return n;
 }
 
+// حركات مخزن لليوم: من غيرها كارت «حركات اليوم» بيطلع صفر والصور مش بتوري إن الشاشة شغالة
+function seedWarehouseMoves(whdb, dry) {
+  const br = whdb.prepare('SELECT id FROM branches ORDER BY id LIMIT 1').get();
+  const wh = br ? br.id : null;
+  if (!wh) return { skipped: 'مفيش فروع' };
+  const lots = whdb.prepare('SELECT id,item_id,qty,unit_cost FROM lots WHERE coalesce(seeded,0)=1 AND qty>0 ORDER BY id LIMIT 8').all();
+  if (!lots.length) return { skipped: 'مفيش دفعات' };
+  if (!dry) whdb.prepare("DELETE FROM moves WHERE seeded=1 AND user='demo-seed'").run();
+  const today = new Date().toISOString().slice(0, 10);
+  const at = (h, m) => today + 'T' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':00';
+  const ins = whdb.prepare('INSERT INTO moves(ts,kind,item_id,lot_id,qty,unit_cost,supplier_id,reason,note,user,idem,seeded,wh) VALUES(?,?,?,?,?,?,?,?,?,?,?,1,?)');
+  let n = 0;
+  const rows = [
+    [at(9, 10), 'in', lots[0], Math.round(lots[0].qty * 0.2 * 100) / 100, 1, null, 'استلام من المورد'],
+    [at(9, 40), 'in', lots[1] || lots[0], Math.round((lots[1] || lots[0]).qty * 0.15 * 100) / 100, 1, null, 'استلام من المورد'],
+    [at(11, 5), 'out', lots[2] || lots[0], Math.round((lots[2] || lots[0]).qty * 0.1 * 100) / 100, null, 1, 'صرف لفرع ١'],
+    [at(12, 30), 'out', lots[3] || lots[0], Math.round((lots[3] || lots[0]).qty * 0.08 * 100) / 100, null, 1, 'صرف لفرع ١'],
+    [at(13, 15), 'waste', lots[4] || lots[0], 1, null, null, 'تالف أثناء النقل'],
+  ];
+  if (!dry) {
+    whdb.transaction(() => {
+      for (const r of rows) {
+        ins.run(r[0], r[1], r[2].item_id, r[2].id, r[3], r[2].unit_cost || 0, r[4], r[5], r[6], 'demo-seed', 'demo-wh-' + r[1] + '-' + r[2].id, wh);
+        n++;
+      }
+    })();
+  } else n = rows.length;
+  return { n };
+}
+
 function seedRoster(taqum, dry) {
   // جدول أسبوعي بس — الحضور ملك طاقم، والسكربت مابيكتبش فيه
-  const emps = taqum.prepare("SELECT id,branch_id FROM employees WHERE status='active'").all();
-  const sh = taqum.prepare('SELECT id,branch_id FROM shifts WHERE active=1').all();
+  const emps = taqum.prepare("SELECT id,branch_id,coalesce(weekly_day_off,6) off FROM employees WHERE status='active' ORDER BY id").all();
+  // يوم الراحة بيتوزّع على أيام الأسبوع: مطعم كله أجازة نفس اليوم مش واقعي، وساعات الشغل بتطلع ناقصة
+  // في اليوم ده والتكاليف بتقرا نسبة عمالة أقل من الحقيقة.
+  if (!dry) {
+    const setOff = taqum.prepare('UPDATE employees SET weekly_day_off=? WHERE id=?');
+    emps.forEach((e, i) => { const off = i % 7; if (e.off !== off) { setOff.run(off, e.id); e.off = off; } });
+  }
+  const sh = taqum.prepare('SELECT id,branch_id,start_time FROM shifts WHERE active=1').all();
   if (!sh.length) return { skipped: 'مفيش شيفتات' };
+  // القيد على (الموظف، اليوم) مش على التلاتة: إعادة الزرع مايضيفش وردية تانية لنفس اليوم
+  const has = taqum.prepare('SELECT 1 x FROM employee_shifts WHERE employee_id=? AND weekday=?');
   const ins = taqum.prepare('INSERT OR IGNORE INTO employee_shifts(employee_id,weekday,shift_id) VALUES(?,?,?)');
+  const delOff = taqum.prepare('DELETE FROM employee_shifts WHERE employee_id=?');
   let n = 0;
   taqum.transaction(() => {
     for (const e of emps) {
       const mine = sh.filter((x) => x.branch_id === e.branch_id);
-      const use = (mine.length ? mine : sh)[0];
-      for (let wd = 0; wd <= 6; wd++) { if (!dry) ins.run(e.id, wd, use.id); n++; }
+      const pool = mine.length ? mine : sh;
+      // وردية نهارية: الفرق بين نهاية يوم وبداية اللي بعده يبقى 16 ساعة (الحد 11)، مش 8
+      const use = pool.find((x) => String(x.start_time || '') < '12:00') || pool[0];
+      // أسبوع 6 أيام = 48 ساعة بالظبط، ويوم الراحة بتاع الموظف فاضي
+      if (!dry) delOff.run(e.id); // نمسح جدول الموظف كله ونكتبه من جديد: صف قديم بودية تانية بيعمل تحذير راحة كداب
+      for (let wd = 0; wd <= 6; wd++) {
+        if (wd === e.off) continue;
+        if (!dry && !has.get(e.id, wd)) { ins.run(e.id, wd, use.id); n++; }
+      }
     }
   })();
   return { n };
@@ -685,6 +735,14 @@ function laborFlag(xe) {
   } catch (e) {}
 }
 
+// v3.91: قسم الزرع اللي بيتخطى (تطبيقه واقف أو قاعدته مش موجودة) بيتقال بسطر واضح، والباقي بيكمّل
+function safeSeed(label, fn, fallback) {
+  try { return fn(); } catch (err) {
+    console.log('  ⏭ اتخطى ' + label + ': ' + String((err && err.message) || err).slice(0, 160));
+    return fallback;
+  }
+}
+
 (function main() {
   const cash = loadDb('cashier.db');
   const cost = loadDb('cost.db');
@@ -694,7 +752,7 @@ function laborFlag(xe) {
   console.log('البيانات في: ' + DATA + (DRY ? '  (dry-run: مفيش كتابة)' : ''));
   if (VERIFY) { report(cash, cost); return; }
   waitAllApps(); // v2.69: مفيش أي كتابة قبل ما الست تطبيقات تجهّز قواعدها
-  if (process.argv.includes('--expenses-only')) { const xe = seedLedgerExpenses(cash, cost, DRY); console.log('قيود مصروف اتكتبت: ' + (xe.n || 0) + ' (تكلفة مبيعات ' + (xe.cogs || 0) + ' · مشتريات ' + (xe.purch || 0) + ' · عمالة ' + (xe.labor || 0) + ')'); laborFlag(xe); cash.close(); cost.close(); return; }
+  if (process.argv.includes('--expenses-only')) { const xe = safeSeed('قيود المصروف', () => seedLedgerExpenses(cash, cost, DRY), {}); console.log('قيود مصروف اتكتبت: ' + (xe.n || 0) + ' (تكلفة مبيعات ' + (xe.cogs || 0) + ' · مشتريات ' + (xe.purch || 0) + ' · عمالة ' + (xe.labor || 0) + ')'); laborFlag(xe); cash.close(); cost.close(); return; }
   if (FIRST) {
     const foreign = foreignOrders(cash);
     if (foreign > 0 && !FORCE) {
@@ -720,17 +778,18 @@ function laborFlag(xe) {
     if (!cash.prepare("SELECT 1 x FROM settings WHERE key='service_rate'").get()) cash.prepare("INSERT INTO settings(key,value) VALUES('service_rate','12')").run();
   }
   // المستلزمات الأول عشان نسبة تكلفتها تتحسب من تصنيفها الصح، وبعدين تكلفة الأصناف كلها
-  const sup = markSupplies(cash, DRY);
-  const p = seedProducts(cash, DRY);
-  const c = seedCatalog(cash, cost, DRY);
-  const o = seedOrders(cash, DRY);
-  const lg = seedLedger(cash, DRY);
-  const s = seedSales(cash, cost, DRY);
-  const e = seedEmployees(taqum, DRY);
-  const at = seedRoster(taqum, DRY);
+  const sup = safeSeed('تعليم المستلزمات', () => markSupplies(cash, DRY), 0);
+  const p = safeSeed('المنتجات', () => seedProducts(cash, DRY), 0);
+  const c = safeSeed('الكتالوج', () => seedCatalog(cash, cost, DRY), 0);
+  const o = safeSeed('الأوردرات', () => seedOrders(cash, DRY), {});
+  const lg = safeSeed('قيود الحسابات', () => seedLedger(cash, DRY), {});
+  const s = safeSeed('المبيعات', () => seedSales(cash, cost, DRY), {});
+  const e = safeSeed('الموظفين', () => seedEmployees(taqum, DRY), 0);
+  const at = safeSeed('جدول الأسبوع', () => seedRoster(taqum, DRY), {});
+  const wm = safeSeed('حركات المخزن', () => seedWarehouseMoves(loadDb('warehouse.db'), DRY), {});
   // جدول hr_labor_day كاتب واحد بس: تطبيق الموارد البشرية. السكربت مابيكتبش فيه خالص.
   const l = { skipped: true };
-  const b = seedPurchases(cost, DRY);
+  const b = safeSeed('المشتريات', () => seedPurchases(cost, DRY), {});
   // طابور طاقم بيصرّف أحداث العمالة بالتدريج — بنستنى يفضى قبل ما نطبع الأرقام
   if (!DRY) {
     const t0 = Date.now();
@@ -749,7 +808,7 @@ function laborFlag(xe) {
   // علامة العمالة: لو الصفوف لسه ماوصلتش، نسيب علامة والتشغيل الجاي بيقيّدها لوحده (مش المستخدم اللي يفتكر)
   if (!DRY && xe) laborFlag(xe);
   if (!DRY) { markSeeded(cash); markSeeded(cost); }
-  const w = seedWaste(cost, DRY);
+  const w = safeSeed('الهالك', () => seedWaste(cost, DRY), {});
   console.log('مستلزمات اتعلّمت: ' + sup + ' · موظفين اتضافوا: ' + e + ' · منتجات اتظبطت: ' + p + ' · كتالوج: ' + c + ' · أوردرات: ' + (o.made || 0) + ' · sales: ' + s.n + ' · عمالة: (بيكتبها تطبيق الموارد البشرية) · مشتريات: ' + (b.n || 0) + ' · قيود الحسابات: ' + (lg.n || 0) + (lg.reversed ? ' (اتعكس ' + lg.reversed + ' قيد ديمو)' : '') + (lg.orphans ? ' (اتعكس ' + lg.orphans + ' قيد يتيم)' : ''));
   if (!DRY) report(cash, cost);
   cash.close(); cost.close(); taqum.close();

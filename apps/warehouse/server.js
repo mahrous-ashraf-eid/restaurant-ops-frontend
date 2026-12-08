@@ -141,7 +141,13 @@ for (const sql of ['alter table users add column branch text', 'alter table lots
 const LEGACY_SLUG = 'b3'; // existing data (it was one single store) is kept under this branch as ordinary demo data
 const LEGACY_WH = (one('select id from branches where slug=?', LEGACY_SLUG) || one('select id from branches order by id limit 1') || {}).id || 1;
 for (const t of ['lots', 'moves', 'counts', 'po']) run(`update ${t} set wh=? where wh is null`, LEGACY_WH);
-run("update users set branch=? where role in ('storekeeper','worker','viewer') and (branch is null or branch='')", LEGACY_SLUG); // migration: existing branch-bound roles go to this branch
+run("update users set branch=? where role in ('storekeeper','worker','viewer') and (branch is null or branch='')", LEGACY_SLUG);
+// v3.91: بيانات العرض وأمين المخزن التجريبي لازم يكونوا على نفس الفرع، وإلا كارت المخزون بيطلع صفر
+// (الديمو بيتزرع على LEGACY_WH والهب بيعمل حساب storekeeper على أول فرع). البيانات القديمة الحقيقية تفضل على LEGACY_WH.
+const DEMO_WH = (one('select id from branches order by id limit 1') || {}).id || LEGACY_WH;
+run('update lots set wh=? where coalesce(seeded,0)=1 and (wh is null or wh<>?)', DEMO_WH, DEMO_WH);
+run('update moves set wh=? where coalesce(seeded,0)=1 and (wh is null or wh<>?)', DEMO_WH, DEMO_WH);
+run("update users set branch=(select slug from branches where id=?) where username='amin' and role='storekeeper'", DEMO_WH); // migration: existing branch-bound roles go to this branch
 const whBySlug = sl => (one('select id from branches where slug=?', String(sl || '')) || {}).id || null;
 const whByAny = v => { const n = Number(v); return (Number.isInteger(n) && one('select 1 x from branches where id=?', n)) ? n : whBySlug(v); };
 // «اليوم» بتقويم القاهرة (مش UTC): قبل كده أول ساعتين (3 صيفاً) من كل يوم كانوا بيتحسبوا على اليوم اللي فات

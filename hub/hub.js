@@ -272,7 +272,8 @@ body{margin:0;font-family:'Cairo',-apple-system,"Segoe UI",Tahoma,Arial,sans-ser
   .drow{min-height:31px;font-size:var(--fh-fs-13);padding:2px 10px}
   .dec-head{font-size:var(--fh-fs-15)}
   /* توفير الارتفاع المطلوب عشان آخر كارت (وسطر «باقي الأصناف») يبان كامل من غير قص */
-  .main{padding:10px 0 8px 10px;gap:10px}
+  /* 2026-12-08: مفيش بانر في الهب، فالسطر العلوي بيقف على لاين اللوجو ببادينج من فوق — مش بإزاحة سالبة */
+  .main{padding:44px 0 8px 10px;gap:10px}
   .topbar{height:44px}
   .topbar h1{font-size:var(--fh-fs-20)}
   .card{padding:12px 16px}
@@ -385,7 +386,24 @@ body{margin:0;font-family:'Cairo',-apple-system,"Segoe UI",Tahoma,Arial,sans-ser
 #aiP input{flex:1;min-width:0;padding:8px 10px;border-radius:var(--fh-r-btn);border:1px solid var(--hx-bd);background:transparent;color:inherit;font:inherit}
 #aiP form button{padding:8px 14px;border-radius:var(--fh-r-btn);border:0;background:#176339;color:#fff;font:inherit;cursor:pointer}
 @media print{#aiF,#aiP{display:none!important}}
-</style><link rel="stylesheet" href="/kit/fh-tokens.css"><style>/* v3.93-tokens-all */#fh-fail-chip{font-size:var(--fh-fs-11)!important}#brLbl,#brChipV{font-size:var(--fh-fs-13)}/* v3.93-extra */body{font-size:var(--fh-fs-13)}h1,h2,h3,h4,h5,h6{font-size:var(--fh-fs-15)}small{font-size:var(--fh-fs-11)}button,input,select,textarea{font-family:inherit;font-size:var(--fh-fs-13)}:root{--fh-chip-fs:var(--fh-fs-13);--fh-id-app-fs:var(--fh-fs-13);--fh-id-user-fs:var(--fh-fs-13);--fh-chip-r:var(--fh-r-card);--fh-id-ic-r:var(--fh-r-btn)}button,a[href],select,textarea,[role="button"],[role="tab"],[role="switch"],[role="link"],[role="checkbox"],[tabindex]:not([tabindex="-1"]){min-height:var(--fh-tap)}input:not([type="hidden"]){min-height:var(--fh-tap)}</style></head><body>${ICONS}
+</style><link rel="stylesheet" href="/kit/fh-tokens.css"><style>
+/* v-next (Mahrous 11:39): (1) «كل الفروع» والجرس على نفس لاين اللوجو (2) شارة الإشعارات بره الجرس ومش متقصّة */
+#demoBar{display:none!important}
+.topbar,.topbar .menu-items,.menu-items .kebab{overflow:visible!important}
+#bellBtn{overflow:visible!important}
+#bellBtn #bellN{top:-7px;inset-inline-start:-7px;z-index:5}
+</style><script>/* v-next: صف «كل الفروع» والجرس بيتحاذى على محور لوجو القائمة بالقياس (نفس فكرة v3.51) — مفيش رقم ثابت */
+(function(){var n=0;
+function go(){try{
+ var row=document.querySelector('.topbar .menu-items'), lg=document.querySelector('.fh-logo,.brand-logo,.lgl');
+ if(!row||!lg){if(n++<25)setTimeout(go,300);return;}
+ var lr=lg.getBoundingClientRect(), rr=row.getBoundingClientRect();
+ if(!lr.height||!rr.height){if(n++<25)setTimeout(go,300);return;}
+ var d=(lr.top+lr.height/2)-(rr.top+rr.height/2);
+ if(getComputedStyle(row).position==='static')row.style.position='relative';
+ if(Math.abs(d)>=1){var cur=parseFloat(row.style.top||'0')||0; row.style.top=Math.round(cur+d)+'px'; try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+ if(n++<25)setTimeout(go,300);
+}catch(e){}}go();})();</script><style>/* v3.93-tokens-all */#fh-fail-chip{font-size:var(--fh-fs-11)!important}#brLbl,#brChipV{font-size:var(--fh-fs-13)}/* v3.93-extra */body{font-size:var(--fh-fs-13)}h1,h2,h3,h4,h5,h6{font-size:var(--fh-fs-15)}small{font-size:var(--fh-fs-11)}button,input,select,textarea{font-family:inherit;font-size:var(--fh-fs-13)}:root{--fh-chip-fs:var(--fh-fs-13);--fh-id-app-fs:var(--fh-fs-13);--fh-id-user-fs:var(--fh-fs-13);--fh-chip-r:var(--fh-r-card);--fh-id-ic-r:var(--fh-r-btn)}button,a[href],select,textarea,[role="button"],[role="tab"],[role="switch"],[role="link"],[role="checkbox"],[tabindex]:not([tabindex="-1"]){min-height:var(--fh-tap)}input:not([type="hidden"]){min-height:var(--fh-tap)}</style></head><body>${ICONS}
 <button id="aiF" type="button" aria-label="المساعد" title="المساعد">✦</button>
 <div id="aiP" hidden>
   <header><span>✦ مساعد المالك</span><button id="aiX" type="button" aria-label="إغلاق">×</button></header>
@@ -853,11 +871,50 @@ var BR = '', ALLOWED = [];
       last = out;
       list.innerHTML = out.length ? out.join('') : '<div style="padding:12px 10px;color:var(--mu);font-size:var(--fh-fs-13)">مفيش تنبيهات دلوقتي — كل حاجة مظبوطة.</div>';
       if (out.length) { n.hidden = false; n.textContent = String(out.length); } else { n.hidden = true; }
+      placeBadge();
+      if (pop.style.display === 'block') placePop();
     } catch (e) {}
   }
-  bell.addEventListener('click', function(e){ e.stopPropagation(); pop.style.display = pop.style.display === 'block' ? 'none' : 'block'; loadBell(); });
+  // v-next (Mahrous 11:39): شارة العدّاد بره زرار الجرس بـ fixed — مش بتتقصّ زي ما كانت
+  function placeBadge(){
+    try {
+      var bb = bell.getBoundingClientRect();
+      if (n.parentElement !== document.body) document.body.appendChild(n); // بره أي حاوية بتقص
+      n.style.position = 'fixed';
+      n.style.insetInlineStart = 'auto';
+      n.style.left = 'auto';
+      n.style.top = (bb.top - 7) + 'px';
+      n.style.right = (window.innerWidth - bb.right - 7) + 'px';
+      n.style.zIndex = '1201';
+      n.style.pointerEvents = 'none';
+    } catch (e) {}
+  }
+  window.addEventListener('scroll', function(){ placeBadge(); if (pop.style.display === 'block') placePop(); }, true);
+  window.addEventListener('resize', function(){ placeBadge(); if (pop.style.display === 'block') placePop(); });
+  // v4.2: البانل بيتفك من حاوية المحتوى ويطفو فوق الصفحة تحت زرار الجرس — ميتقصّش وميتحركش مع السكرول
+  function placePop(){
+    if (pop.parentNode !== document.body) document.body.appendChild(pop);
+    pop.style.position = 'fixed';
+    pop.style.insetInlineEnd = 'auto';
+    pop.style.right = 'auto';
+    var r = bell.getBoundingClientRect();
+    var w = pop.offsetWidth || 290;
+    var h = pop.offsetHeight || 0;
+    var top = Math.round(r.bottom + 8);
+    var left = Math.round(r.right - w);
+    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+    if (h && top + h > window.innerHeight - 8) top = Math.max(8, window.innerHeight - h - 8);
+    pop.style.top = top + 'px';
+    pop.style.left = left + 'px';
+    pop.style.zIndex = '1200';
+  }
+  bell.addEventListener('click', function(e){ e.stopPropagation(); var open = pop.style.display !== 'block'; pop.style.display = open ? 'block' : 'none'; if (open) { placePop(); loadBell(); } });
   document.addEventListener('click', function(e){ if (!pop.contains(e.target) && e.target !== bell) pop.style.display = 'none'; });
+  window.addEventListener('scroll', function(){ if (pop.style.display === 'block') placePop(); }, true);
+  window.addEventListener('resize', function(){ if (pop.style.display === 'block') placePop(); });
   loadBell(); setInterval(loadBell, 20000);
+  window.addEventListener('load', placeBadge);
+  setTimeout(placeBadge, 400); setTimeout(placeBadge, 1200); setTimeout(placeBadge, 2500);
 })();
 </script><script>
 (function(){

@@ -54,7 +54,7 @@ export function BellIcon({ size = 17 }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>;
 }
 
-export default function CallBell({ className = '', showToast }) {
+export default function CallBell({ className = '', showToast, notes = [] }) {
   const { lang } = useLang();
   const T = (ar, en) => (lang === 'ar' ? ar : en);
   const [calls, setCalls] = useState([]);
@@ -107,13 +107,19 @@ export default function CallBell({ className = '', showToast }) {
     <>
       <button className={`lang-toggle bell-btn ${className}${nNew ? ' ringing' : ''}`} title={T('نداءات الطاولات', 'Table calls')} aria-label={T('نداءات الطاولات', 'Table calls')} onClick={() => setOpen(o => !o)}>
         <BellIcon />
-        {calls.length > 0 && <span className="bell-badge">{calls.length}</span>}
+        {(calls.length + notes.length) > 0 && <span className="bell-badge">{calls.length + notes.length}</span>}
         {/* v3.54: مفيش نقطة حمرا — البادج رقم بس، ولو مفيش عدّاد مفيش بادج */}
       </button>
       {open && (
         <>
           <div className="bell-scrim" onClick={() => setOpen(false)} />
           <div className="bell-panel" role="dialog" aria-label={T('نداءات الطاولات', 'Table calls')}>
+            <div className="bell-head"><b>{T('الإشعارات', 'Notifications')}</b><span style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-13)' }}>{notes.length}</span></div>
+            {notes.length === 0
+              ? <div className="bell-empty">{T('مفيش إشعارات دلوقتي', 'No notifications')}</div>
+              : notes.map(n => (
+                <button key={n.k} className="bell-row" style={{ width: '100%', textAlign: 'start', cursor: 'pointer' }} onClick={() => { setOpen(false); if (n.go) n.go(); }}>{n.text}</button>
+              ))}
             <div className="bell-head"><b>{T('نداءات الطاولات', 'Table calls')}</b><button className="modal-x" onClick={() => setOpen(false)} aria-label="close">×</button></div>
             <div className={`bell-alerts ${alerts === 'on' && push === 'on' ? 'ok' : ''}`}>
               <div>{alerts === 'on' ? alertsMsg : T('ابدأ الوردية: فعّل التنبيهات مرة واحدة عشان الصوت والإشعار يشتغلوا حتى لو الشاشة مقفولة.', 'Start shift: turn alerts on once so sound and notifications work even when the screen is locked.')}</div>

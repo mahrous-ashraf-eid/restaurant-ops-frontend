@@ -2881,7 +2881,7 @@ app.post('/api/orders', (req, res) => {
     const orderId = r.lastInsertRowid;
     const insItem = db.prepare('INSERT INTO order_items (order_id, product_id, name, qty, unit, unit_price, discount, total, note, cook_method) VALUES (?,?,?,?,?,?,?,?,?,?)');
     for (const l of lines) insItem.run(orderId, l.product_id, l.name, l.qty, l.unit, l.unit_price, l.discount, l.total, l.note, l.cook_method);
-    const prefix = { b1: 'TN', b2: 'DM', b3: 'MA', 'b4': 'NC' }[req.user.branch] || 'FH';
+    const prefix = { b1: 'B1', b2: 'B2', b3: 'B3', 'b4': 'B4' }[req.user.branch] || 'FH';
     db.prepare("UPDATE orders SET receipt_no = ? || '-' || printf('%06d', ?) WHERE id = ?").run(prefix, orderId, orderId);
     const day = db.prepare("SELECT date('now','localtime') AS d").get().d;
     const seq = db.prepare(`INSERT INTO daily_counters (day, order_type, n) VALUES (?,?,1)
@@ -3097,7 +3097,7 @@ app.post('/api/orders/:id/split', (req, res) => {
       .run(order.order_type, order.table_id || null, order.customer_id || null, order.shift_id || null,
         order.notes || null, req.user.branch, order.captain_id || null, order.captain_name || null, order.order_label || null);
     const newId = r.lastInsertRowid;
-    const prefix = { b1: 'TN', b2: 'DM', b3: 'MA', 'b4': 'NC' }[req.user.branch] || 'FH';
+    const prefix = { b1: 'B1', b2: 'B2', b3: 'B3', 'b4': 'B4' }[req.user.branch] || 'FH';
     db.prepare("UPDATE orders SET receipt_no = ? || '-' || printf('%06d', ?) WHERE id = ?").run(prefix, newId, newId);
     const seq = db.prepare(`INSERT INTO daily_counters (day, order_type, n) VALUES (?,?,1)
       ON CONFLICT(day, order_type) DO UPDATE SET n = n + 1 RETURNING n`).get(day, order.order_type).n;

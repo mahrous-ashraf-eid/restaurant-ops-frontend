@@ -214,6 +214,22 @@ process.on('unhandledRejection', (e) => console.error('unhandledRejection:', e))
 process.on('uncaughtException', (e) => console.error('uncaughtException:', e));
 
 require('../../shared/schema-ready.cjs').mark(require('./src/db').db, 'taqum', 1); // v2.69: علامة جاهزية بعد كل الترحيلات
+// v3.91: مفتاح إرسال طقم للتكاليف لازم يكون نفس المفتاح اللي التكاليف بتقبله من مصدر hr،
+// وإلا كل حدث بيرجع 401 ويفضل في الطابور للأبد (وده اللي كان بيخلي نسبة العمالة 0٪).
+try {
+  const tdb = require('./src/db').db;
+  const pushKey = String(process.env.COST_PUSH_KEY || '').trim();
+  if (/^[A-Za-z0-9._-]{24,120}$/.test(pushKey)) {
+    const cur = tdb.prepare("SELECT id,api_key FROM integration_keys WHERE app='cost' AND direction='out' AND active=1").get();
+    if (!cur) tdb.prepare("INSERT INTO integration_keys (app,api_key,direction,target_url) VALUES ('cost',?,'out',?)").run(pushKey, process.env.COST_URL || '');
+    else if (cur.api_key !== pushKey) {
+      tdb.prepare('UPDATE integration_keys SET api_key=? WHERE id=?').run(pushKey, cur.id);
+      const n = tdb.prepare("UPDATE outbound_events SET status='pending', attempts=0, last_error='', next_try_at=NULL WHERE status='failed' AND last_error LIKE 'HTTP 401%'").run();
+      console.log('مفتاح التكاليف اتزامن، وأحداث فشلت بـ401 رجعت للطابور: ' + (n.changes || 0));
+    }
+  }
+} catch (e) { console.error('تحذير: مزامنة مفتاح التكاليف فشلت — ' + (e && e.message)); }
+
 const server = app.listen(PORT, () => {
   console.log(`Taqum HR demo server on http://localhost:${PORT} (${APP_VERSION})`);
   startFlusher();

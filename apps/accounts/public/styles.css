@@ -222,10 +222,12 @@ tbody tr:hover { background: var(--surface-2); }
 .entry-head { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: baseline; padding: var(--s3) var(--s4); background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .entry-head .no { font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
 .entry-head .memo { flex: 1; min-width: 160px; }
-.entry-lines { display: grid; grid-template-columns: 1fr 110px 110px; }
+.entry-lines { display: grid; grid-template-columns: 1fr 130px 130px; }
 .entry-lines > div { padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line); font-size: var(--fh-fs-15); }
 .entry-lines > div:nth-child(3n+2), .entry-lines > div:nth-child(3n+3) { text-align: end; font-variant-numeric: tabular-nums; }
 .entry-lines .acct { color: var(--muted); font-size: var(--fh-fs-13); }
+/* اسم الحساب وكوده في سطرين بدل ما يتلزقوا في بعض (bidi في سياق RTL) */
+.entry-lines > div:nth-child(3n+1) { display: flex; flex-direction: column; gap: 2px; }
 .entry-lines .total { font-weight: 700; background: var(--surface-2); }
 
 .form-grid { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

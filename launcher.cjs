@@ -90,6 +90,8 @@ const env = Object.assign({}, process.env, secrets, {
   FH_COST_KEY: secrets.FH_COST_KEY,
   // v3.82: مفتاح التكاليف من مصدر واحد — نفس القيمة اللي الكاشير/طقم/المالك بيبعتوها،
   // فتتسجل في api_keys بتاع التكاليف وقت الإقلاع بدل ما كل تطبيق يخمّن مفتاح لوحده.
+  // v3.91: طقم بيبعت للتكاليف بمفتاح hr نفسه اللي التكاليف بتسجّله — مفتاح تاني = 401 وطابور واقف
+  COST_PUSH_KEY: secrets.FH_HR_KEY,
   COST_KEY: '', COST_KEY_CASHIER: secrets.FH_COST_KEY, COST_KEY_HR: secrets.FH_HR_KEY, COST_KEY_HUB: secrets.FH_HUB_KEY,
   COST_KEY_WAREHOUSE: secrets.FH_WAREHOUSE_KEY, COST_KEY_OWNER: secrets.FH_FEED_KEY,
   PUBLIC_BASE_URL: 'http://127.0.0.1:4601', ORDERING_PUBLIC_URL: 'http://127.0.0.1:4601',
@@ -272,21 +274,19 @@ startHub();
   for (let i = 0; i < 30 && up < 6; i++) { await new Promise((r) => setTimeout(r, 3000)); up = await upCount(); }
   // v3.82: لو تطبيق مش قايم، المنظومة مش جاهزة — بنقول أسماؤهم وأخطاءهم ونقفل. مفيش صفحة بتتفتح على 4 تطبيقات ميتة.
   const down = await downApps();
+  // v3.91: تطبيق واقف مش بيقفل المنظومة. اللي قام بيفتح، واللي وقع بنقول اسمه وسببه، والباقي شغال.
   if (down.length) {
     say('');
-    say('وقفت: ' + up + ' من 6 شغالين، و' + down.length + ' مش قايمين:');
+    say('ناقص ' + down.length + ' من 6 — الباقي شغال:');
     for (const a of down) {
       const err = lastError(a.name);
       say('  ✗ ' + a.name + ' (بورت ' + a.port + ')' + (err ? ' — ' + err : ' — مفيش سطر خطأ في اللوج، شوف logs/' + a.name + '.log'));
     }
-    say('المنظومة مش جاهزة. مفيش حاجة هتتفتح. صلّح الخطأ اللي فوق وشغّل تاني.');
-    try { fs.writeFileSync(READY_FILE, JSON.stringify({ at: new Date().toISOString(), up: up, expected: 6, down: down.map((a) => a.name) })); } catch (e) {}
-    for (const k of kids) { try { k.kill(); } catch (e) {} }
-    process.exit(1);
+    say('هتفتح الصفحة الرئيسية والتطبيقات الشغالة بتشتغل عادي. اللي واقف بيقولك سببه من السطر اللي فوق.');
   }
   say('شغال: ' + up + ' من 6 — الصفحة الرئيسية: http://127.0.0.1:4600');
   // v2.70: علامة جاهزية بيكتبها اللانشر بعد ما التطبيقات تقوم — الزرع بيستناها (قبل first-run عشان ما يستناش دخول الحسابات)
-  try { fs.writeFileSync(READY_FILE, JSON.stringify({ at: new Date().toISOString(), up: up, expected: 6 })); } catch (e) {}
+  try { fs.writeFileSync(READY_FILE, JSON.stringify({ at: new Date().toISOString(), up: up, expected: 6, down: down.map((a) => a.name) })); } catch (e) {}
   // v3.89: نسخة احتياطية تلقائية عند كل تشغيل — data/backups/suite-<التاريخ>-<الوقت>
   try {
     const b = require('./kit/backup.cjs').runBackup({});

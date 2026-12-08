@@ -24,6 +24,8 @@ backups/
 credentials.txt
 # The cost app imports these demo recipes on first run, so the file ships.
 !data/
+# ...but only that one file; everything else the apps write at runtime stays out.
+data/*
 !data/menu-recipes.json
 # The owner app builds data/base.db from this text seed on first run, so the seed is
 # committed and the built database is not.

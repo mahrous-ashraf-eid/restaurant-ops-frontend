@@ -1578,6 +1578,10 @@ html[data-theme=dark]{--as-fab1:#f2c94c;--as-fab2:#e8b429;--as-fabfg:var(--fh-br
   .sidebar .brand-name, .sidebar .brand-tag, .sidebar .drawer-close { display: none; }
   .sidebar .nav { width: 100%; align-items: center; gap: 6px; overflow-y: auto; scrollbar-width: none; flex: 1; min-height: 0; }
   .sidebar .nav::-webkit-scrollbar { display: none; }
+  .sidebar-foot { margin-top: auto; }
+  .sidebar .nav { margin-top: 25px; }
+  .sidebar .nav { scroll-snap-type: y mandatory; }
+  .sidebar .nav-btn { scroll-snap-align: start; }
   .sidebar .nav-btn { flex-direction: column !important; justify-content: center !important; gap: 3px !important; width: 94px; min-height: 62px !important; height: 62px; padding: 0 !important; border-radius: var(--fh-r-card); font-size: var(--fh-fs-13); font-weight: 700; line-height: 1.1; text-align: center; position: relative; flex: none; white-space: normal; }
   .sidebar .nav-btn .nav-icon { width: 24px; height: 24px; }
   .sidebar .nav-btn .nav-icon svg { width: 24px; height: 24px; }
@@ -1719,7 +1723,8 @@ html[dir="ltr"] .top-tools.fh-corner-c { left: auto; right: 18px; direction: ltr
 /* v3.44: توحيد ترويسة الكاشير مع الهب — مفيش حلقات دهبية، شريحة فرع بيضا 40px، شريط نسخة تجريبية أصفر */
 .top-tools .tt-btn.flag-btn { border: 1px solid #dde6df !important; overflow: visible !important; color: #12231a !important; }
 .top-tools .top-branch { height: 40px; border-radius: var(--fh-r-card); border: 1px solid #dde6df; background: #fff; padding: 0 14px; font-size: var(--fh-fs-15); font-weight: 600; color: #12231a; gap: 7px; }
-.top-tools .tt-btn.bell-btn .bell-badge { min-width: 17px; height: 17px; padding: 0; font-size: var(--fh-fs-11); line-height: 17px; top: -8px; inset-inline-start: -8px; }
+.top-tools .tt-btn.bell-btn .bell-badge { min-width: 17px; height: 17px; padding: 0; font-size: var(--fh-fs-11); line-height: 17px; top: -7px; inset-inline-start: auto; right: -7px; left: auto; z-index: 5; }
+.top-tools .tt-btn.bell-btn { overflow: visible !important; position: relative; }
 .demo-banner { background: #F6E7B4; color: #5a4300; border-bottom: 0; font-size: var(--fh-fs-13); font-weight: 600; padding: 4px 8px; }
 /* v3.44: سطر «التطبيق — الاسم» في بلوك العنوان: نفس حشو الصفحة ونفس المسافة للمالك */
 .app-user-line { margin: 0; padding: 22px 26px 0; }
@@ -1838,3 +1843,43 @@ body:has(.pos-wrap) { overflow: hidden !important; }
 .cart-panel .cart-totals { padding: 8px 14px !important; gap: 3px !important; }
 .cart-panel .btn { min-height: 34px !important; padding: 4px 10px !important; }
 .cart-panel .cart-actions, .cart-panel .pay-row { gap: 6px !important; }
+
+/* v-next (Mahrous 81306076 + 81307484): 6 طاولات في الصف، كارت أقرب للمربع، ومن غير فراغ محجوز تحت */
+.tables-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.table-card { padding: 14px 10px 12px; gap: 6px; }
+.table-card .t-icon { width: 44px; height: 44px; border-radius: var(--fh-r-btn); }
+.table-card .t-extra { min-height: 0; gap: 4px; }
+.table-card .t-status { height: 22px; }
+/* v-next: الكارت يبقى قد محتواه — شيل الارتفاع الثابت والفراغ المحجوز */
+.table-card { height: auto !important; min-height: 0 !important; padding: 12px 10px 10px !important; }
+.table-card .t-name { min-height: 0 !important; }
+/* v-next (Mahrous 81349563): كل كروت الطاولات بنفس المستطيل — ارتفاع ثابت واحد والمحتوى جوه */
+.tables-grid { align-items: stretch; }
+.table-card, .table-card.free, .table-card.waste-card {
+  height: 178px !important; min-height: 178px !important; max-height: 178px !important;
+  padding: 10px 8px !important; gap: 4px !important; justify-content: center !important; overflow: hidden;
+}
+.table-card .t-name { min-height: 0 !important; }
+.table-card .t-status { height: 20px !important; }
+.table-card .t-extra { min-height: 0 !important; gap: 2px !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center !important; }
+/* v-next (Mahrous: كل الكروت متساوية بالمليمتر) — صفوف الجريد بارتفاع ثابت، والكارت يملأ الصف */
+.tables-grid { grid-auto-rows: 178px; align-items: stretch; }
+.table-card, .table-card.free, .table-card.waste-card {
+  height: 100% !important; min-height: 0 !important; max-height: none !important; box-sizing: border-box;
+}
+/* v-next (Mahrous 81365412): كل الكروت بنفس الارتفاع الطويل — والمحتوى الزيادة (السعر والوقت) تحت */
+.tables-grid { grid-auto-rows: 216px; align-items: stretch; }
+.table-card, .table-card.free, .table-card.waste-card {
+  height: 100% !important; min-height: 0 !important; max-height: none !important;
+  box-sizing: border-box; padding: 14px 10px 12px !important; gap: 8px !important;
+  justify-content: flex-start !important;
+}
+.table-card .t-icon { width: 44px !important; height: 44px !important; }
+.table-card .t-name { min-height: 0 !important; }
+.table-card .t-status { height: 22px !important; }
+.table-card .t-extra { min-height: 0 !important; gap: 4px !important; flex-direction: column !important; justify-content: flex-start !important; margin-top: auto !important; }
+/* v-next (Mahrous 81375327): المبلغ في سطر والوقت تحته على طول */
+.tables-grid .table-card .t-extra, .tables-grid .table-card.free .t-extra, .tables-grid .table-card.waste-card .t-extra {
+  flex-direction: column !important; flex-wrap: nowrap !important; gap: 2px !important;
+  margin-top: auto !important; min-height: 0 !important; align-items: center !important;
+}

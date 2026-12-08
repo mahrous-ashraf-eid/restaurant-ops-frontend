@@ -184,7 +184,7 @@
     if (document.getElementById('demoBar')) return;
     var d = document.createElement('div'); d.id = 'demoBar';
     d.textContent = 'نسخة تجريبية: الأرقام والأسماء دي للتجربة بس مش بيانات المطعم الحقيقية';
-    d.style.cssText = 'background:#F6E7B4;color:#5a4300;text-align:center;font-size:13px;padding:4px 8px;position:relative;z-index:9';
+    d.style.cssText = 'background:#F6E7B4;color:#5a4300;text-align:center;font-size:13px;padding:4px 8px;position:relative;z-index:9;visibility:hidden'; /* 2026-12-08 — البانر الأصفر مخفي بطلب ماهروس، والمساحة محفوظة عشان الصفحة متتحركش */
     document.body.insertBefore(d, document.body.firstChild);
   }
   function host() {
@@ -205,7 +205,7 @@
     if (document.getElementById('demoBar') || !document.body) return;
     var d = document.createElement('div'); d.id = 'demoBar';
     d.textContent = 'نسخة تجريبية: الأرقام والأسماء دي للتجربة بس مش بيانات المطعم الحقيقية';
-    d.style.cssText = 'background:#F6E7B4;color:#5a4300;text-align:center;font-size:13px;padding:6px 8px;margin:0 0 8px;border-radius:10px';
+    d.style.cssText = 'background:#F6E7B4;color:#5a4300;text-align:center;font-size:13px;padding:6px 8px;margin:0 0 8px;border-radius:10px;visibility:hidden'; /* 2026-12-08 — البانر الأصفر مخفي بطلب ماهروس، والمساحة محفوظة عشان الصفحة متتحركش */
     var h = host();
     if (h && h.parentNode) h.parentNode.insertBefore(d, h); else document.body.insertBefore(d, document.body.firstChild);
     var top = 0;

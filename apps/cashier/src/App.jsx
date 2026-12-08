@@ -112,6 +112,13 @@ export default function App() {
 
   // set after canView is defined below; lets the stock poll skip roles without inventory access
   const canViewRef = useRef(null);
+  const [whStock, setWhStock] = useState(null);
+  useEffect(() => {
+    let stop = false;
+    const loadWh = async () => { try { const r = await api.get('/warehouse/stock'); if (!stop) setWhStock(r); } catch (e) { } };
+    loadWh(); const iv = setInterval(loadWh, 60000);
+    return () => { stop = true; clearInterval(iv); };
+  }, []);
   const refreshLowStock = useCallback(async () => {
     if (canViewRef.current && !canViewRef.current('inventory')) { setLowStock([]); return; }
     try { setLowStock(await api.get('/inventory/low-stock')); } catch (e) { }
@@ -185,6 +192,32 @@ export default function App() {
   const __gk = {home:0, shifts:0, vault:0, pos:1, bills:1, tables:1, tableqr:1, delivery:1, kitchen:1, reports:3, customers:3, dailyprices:3, audit:3, sync:3, settings:3, guide:3};
   navItems.sort((a, b) => (__gk[a.id] === undefined ? 9 : __gk[a.id]) - (__gk[b.id] === undefined ? 9 : __gk[b.id]));
   const shiftHours = shift ? Math.max(0, (Date.now() - new Date((shift.opened_at || '').replace(' ', 'T'))) / 3600000) : 0;
+  // سايد بار: منطقة العناصر تخلص عند آخر عنصر كامل (مفيش عنصر مقصوص تحت) والباقي بسكرول جواها
+  const navRef = useRef(null);
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.maxHeight = '';
+      const items = el.querySelectorAll('.nav-btn');
+      if (items.length < 2) return;
+      const pitch = items[1].offsetTop - items[0].offsetTop;
+      if (!pitch || pitch < 30) return;
+      const k = Math.floor(el.clientHeight / pitch);
+      if (k >= 1 && k < items.length) el.style.maxHeight = (k * pitch) + 'px';
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [navItems.length, lang]);
+  // إشعارات الجرس: كلها من قواعد النظام وحالة البيانات الحقيقية — مفيش رقم ثابت
+  const notes = [];
+  if (!online) notes.push({ k: 'net', text: 'مفيش نت — الشغل أوفلاين والعمليات بتتسجل في الطابور', go: () => setScreen('home') });
+  if (lowStock.length > 0) notes.push({ k: 'low', text: `في ${lowStock.length} صنف تحت الحد الأدنى`, go: () => setScreen('home') });
+  if (!shift) notes.push({ k: 'shift', text: 'مفيش وردية مفتوحة — لازم تفتح وردية قبل أي بيع', go: () => setScreen('shifts') });
+  if (Number((settings && settings.demo_data) || 0) > 0) notes.push({ k: 'demo', text: `فيه بيانات عرض في النظام (${Number(settings.demo_data).toLocaleString('ar-EG-u-nu-latn')} سجل) — امسحها قبل التشغيل الحقيقي`, go: () => setScreen('settings') });
+  if (outboxCount > 0) notes.push({ k: 'outbox', text: `${outboxCount} عملية مستنية المزامنة`, go: () => setScreen('home') });
+  if (whStock && whStock.linked === false) notes.push({ k: 'wh', text: 'المخزن المركزي غير مرتبط — الأصناف الناقصة مش بتظهر', go: () => setScreen('home') });
   const ctx = { settings, refreshSettings, shift, refreshShift, lowStock, refreshLowStock, navIntent, setNavIntent, showToast, businessType, outboxCount, refreshOutbox, online, user, isManager, canView, perms, featOn, refreshFeatures, setScreen, logout, openShiftModal: () => setShiftModal(true) };
 
   if (needsSetup) return <Setup onDone={() => setNeedsSetup(false)} />;
@@ -199,7 +232,7 @@ export default function App() {
           <button className="drawer-close" aria-label={lang === 'ar' ? 'قفل' : 'Close'} onClick={() => setDrawer(false)}>✕</button>
           <div className="brand"><Logo /><span className="brand-name">{t('appName')}</span></div>
           <div className="brand-tag">{t('appTag')}</div>
-          <nav className="nav">
+          <nav className="nav" ref={navRef}>
             {navItems.map((item, __i) => {
               const __g = NAV_GROUP[item.id] || '';
               const __p = __i > 0 ? (NAV_GROUP[navItems[__i - 1].id] || '') : '';
@@ -216,25 +249,6 @@ export default function App() {
             </React.Fragment>); })}
           </nav>
           <div className="sidebar-foot">
-            {(!online || outboxCount > 0) && (
-              <div className="shift-pill" style={{ background: 'rgba(217,119,6,.18)' }}>
-                <Icon name="warn" size={15} className="pill-ic" style={{ color: 'var(--accent)' }} />
-                <span className="shift-text">{!online ? t('offline') : ''} {outboxCount > 0 ? `${outboxCount} ${t('pendingSync')}` : ''}</span>
-              </div>
-            )}
-            <div className="shift-pill" title={shift ? `${t('shiftOpen')} · ${shift.cashier_name}` : t('noShift')} onClick={() => setScreen('shifts')} style={{ cursor: 'pointer', ...(shift && shiftHours >= 12 ? { background: 'rgba(217,119,6,.18)' } : {}) }}>
-              <Icon name="clock" size={15} className="pill-ic" style={{ color: shift ? 'var(--shift-on)' : 'var(--accent)' }} />
-              <span className="shift-text">{shift ? `${t('shiftOpen')} · ${shift.cashier_name}${shiftHours >= 12 ? ` · ${Math.floor(shiftHours)}${t('hoursShort')}` : ''}` : t('noShift')}</span>
-            </div>
-            <div className="shift-pill" title={`${t('branch')}: ${user.branch_name || user.branch}`} style={{ background: 'rgba(232,180,41,.14)' }}>
-              <Icon name="store" size={15} className="pill-ic" style={{ color: '#E8B429' }} />
-              <span className="shift-text">{t('branch')}: {user.branch_name || user.branch}</span>
-            </div>
-            <div className="shift-pill foot-user" title={`${user.name} · ${t(user.role)}`} style={{ justifyContent: 'space-between' }}>
-              <span className="shift-text" style={{ cursor: 'pointer', textDecoration: 'underline' }} title={t('myProfile')} onClick={() => setProfileOpen(true)}>{user.name} · {t(user.role)}</span>
-              <button style={{ color: 'currentColor', opacity: .75, fontSize: 'var(--fh-fs-13)', textDecoration: 'underline' }} onClick={logout}>{t('logout')}</button>
-            </div>
-            <button className="lang-toggle rail-only" title={`${t('myProfile')}: ${user.name}`} onClick={() => setProfileOpen(true)}><Icon name="user" size={17} /><span className="ft-label">{t('myProfile')}</span></button>
             <button className="lang-toggle rail-only" title={t('logout')} onClick={logout}><Icon name="logout" size={17} /><span className="ft-label">{t('logout')}</span></button>
             <button className="lang-toggle foot-btn" title={t('reportProblem')} onClick={() => setFeedbackOpen(true)}><Icon name="warn" size={16} /><span className="ft-label">{t('reportProblem')}</span></button>
           </div>
@@ -242,11 +256,9 @@ export default function App() {
         <main className={`main${crowded ? " crowded" : ""}`}>
           {/* v3.92: ترويسة واحدة ثابتة — اللوجو + اسم المنظومة + اسم المستخدم في سطر واحد (shared/fh-tokens.css) */}
           <header className="fh-head">
-            <img className="fh-head-logo" src="/logo.png" alt="" />
-            <span className="fh-head-suite">نور البحر</span>
             <div id="app-user-line" className="app-user-line fh-identity-chip" data-app-name={t('appName')}>{'كاشير'} — {user.name}</div>
             <div className="top-tools fh-corner-c">
-{showRestaurant ? <CallBell className="tt-btn" showToast={showToast} /> : <button className="lang-toggle tt-btn bell-btn" title={t('lowOnly')} aria-label={t('lowOnly')} onClick={() => setScreen('home')}><svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>{lowStock.length > 0 && <span className="bell-badge">{lowStock.length}</span>}</button>}
+{showRestaurant ? <CallBell className="tt-btn" showToast={showToast} notes={notes} /> : <button className="lang-toggle tt-btn bell-btn" title={t('lowOnly')} aria-label={t('lowOnly')} onClick={() => setScreen('home')}><svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z" /><path d="M10 19a2 2 0 0 0 4 0" /></svg>{lowStock.length > 0 && <span className="bell-badge">{lowStock.length}</span>}</button>}
 <span className="top-branch" title={`${t('branch')}: ${user.branch_name || user.branch}`}><Icon name="store" size={20} /><span>{user.branch_name || user.branch}</span></span>
 {featOn('assistant') && <button className="lang-toggle tt-btn" data-fh-assist="1" title="المساعد الذكي" aria-label="المساعد الذكي" onClick={() => { try { window.dispatchEvent(new Event('fh-assist')); } catch (e) {} }}>
               <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 3l1.6 4.1 4.1 1.6-4.1 1.6L11 14.4 9.4 10.3 5.3 8.7l4.1-1.6z" /><path d="M17.5 14l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" /></svg>

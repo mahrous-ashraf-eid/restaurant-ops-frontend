@@ -278,10 +278,11 @@ function startFlusher() {
 function startDailyLaborPush() {
   const push = () => {
     const { todayCairo } = require('./util');
-    // backfill آخر 14 يوم عند التشغيل: من غير كده التطبيقات التانية بتشوف عمالة يوم واحد بس
+    // backfill آخر 30 يوم عند التشغيل: من غير كده التطبيقات التانية بتشوف عمالة يوم واحد بس،
+    // والأيام اللي اتبعتت قبل ما الحضور يكتمل بتفضل بأرقام ناقصة
     try {
       const { recompute } = require('./rules');
-      for (let k = 0; k <= 14; k++) {
+      for (let k = 0; k <= 30; k++) {
         const d = todayCairo(-k);
         try { recompute(d); } catch { /* الشيفتات لسه مالهاش سجل */ }  // الحضور بيتحسب هنا: طاقم هو الكاتب
         pushDailyLaborCost(d);

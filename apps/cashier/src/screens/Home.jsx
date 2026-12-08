@@ -101,13 +101,13 @@ export default function Home() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
         {cards.map(c => (
           <button key={c.label} onClick={() => c.to && setScreen(c.to)}
-            style={{ background: 'var(--surface)', border: '1.5px solid var(--line)', borderRadius: 'var(--fh-r-card)', padding: 16, textAlign: 'start', cursor: 'pointer' }}>
-            <div style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-13)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+            style={{ background: 'var(--surface)', border: '1.5px solid var(--line)', borderRadius: 'var(--fh-r-card)', padding: 16, textAlign: 'start', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+            <div style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-15)', fontWeight: 700, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
               <Icon name={c.icon} size={20} /> {c.label}
             </div>
-            <div style={{ fontSize: c.small ? 'var(--fh-fs-15)' : 'var(--fh-fs-20)', fontWeight: 800, lineHeight: c.small ? 1.5 : undefined }}>{c.value}</div>
-            {c.sub ? <div style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-13)', marginTop: 2 }}>{c.sub}</div> : null}
-            {csrc(c.key) ? <div style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-11)', marginTop: 6 }}>المصدر: {csrc(c.key)}</div> : null}
+            <div style={{ fontSize: c.small ? 'var(--fh-fs-15)' : 'var(--fh-fs-20)', fontWeight: 800, lineHeight: c.small ? 1.5 : undefined, marginTop: 10 }}>{c.value}</div>
+            {c.sub ? <div style={{ color: 'var(--muted)', fontSize: 'var(--fh-fs-13)', marginTop: 2, marginBottom: 6 }}>{c.sub}</div> : null}
+            {csrc(c.key) ? <div title={`المصدر: ${csrc(c.key)}`} style={{ display: 'inline-flex', alignItems: 'center', width: 'fit-content', alignSelf: 'flex-end', marginTop: 'auto', padding: '4px 10px', border: '1px solid var(--line)', borderRadius: 'var(--fh-r-btn)', background: 'transparent', color: 'var(--muted)', fontSize: 'var(--fh-fs-11)', fontWeight: 600, lineHeight: 1.4 }}>من أين الرقم؟</div> : null}
             {cseed(c.key) ? <div style={{ display: 'inline-block', marginTop: 6, background: '#F6E7B4', color: '#5a4300', borderRadius: 'var(--fh-r-btn)', padding: '1px 8px', fontSize: 'var(--fh-fs-11)' }}>مزروع {cseed(c.key)}</div> : null}
           </button>
         ))}
