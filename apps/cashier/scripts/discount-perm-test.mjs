@@ -1,0 +1,23 @@
+// Discounts: owner/admin/GM by default; a cashier only if the owner grants discounts.approve.
+const B = `http://127.0.0.1:${process.env.SMOKE_PORT || 4615}/api`; let pass = 0, fail = 0;
+const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? '  (' + x + ')' : ''}`); };
+const call = async (m, p, b, t, h = {}) => { const r = await fetch(B + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}), ...h }, body: b ? JSON.stringify(b) : undefined }); let j = {}; try { j = await r.json(); } catch (e) {} return { s: r.status, ...j }; };
+const login = async (c) => (await call('POST', '/auth/login', c)).token;
+const owner = await login({ username: 'owner', pin: '2222', branch: 'b1' }), cashier = await login({ username: 'cashier', pin: '1111', branch: 'b1' });
+const body = (x = {}) => ({ order_type: 'takeaway', items: [{ product_id: 1, qty: 1 }], ...x });
+const me = async t => (await call('GET', '/permissions/me', null, t)).perms || {};
+ok('cashier default has no discounts permission', !(await me(cashier)).discounts?.approve);
+ok('owner has it', !!(await me(owner)).discounts?.approve);
+let r = await call('POST', '/orders', body({ discount_percent: 10 }), cashier); ok('cashier percent discount refused', r.s === 403, r.s);
+r = await call('POST', '/orders', body({ discount_amount: 5 }), cashier); ok('cashier amount discount refused', r.s === 403, r.s);
+r = await call('POST', '/orders', body({ items: [{ product_id: 1, qty: 1, discount: 3 }] }), cashier); ok('cashier line discount refused', r.s === 403, r.s);
+r = await call('POST', '/orders', body(), cashier); ok('cashier normal order with no discount works', r.s === 200 || r.s === 201, r.s);
+r = await call('POST', '/orders', body({ discount_percent: 10 }), owner); ok('owner discount works', r.s === 200 || r.s === 201, r.s);
+r = await call('PUT', '/permissions', { role: 'cashier', feature: 'discounts', action: 'approve', allowed: true }, owner); ok('granting discounts needs confirmation', r.s === 409 && r.code === 'confirm_required');
+r = await call('PUT', '/permissions', { role: 'cashier', feature: 'discounts', action: 'approve', allowed: true, confirm: true }, owner); ok('owner grants with confirmation', r.s === 200);
+ok('cashier now sees the permission', !!(await me(cashier)).discounts?.approve);
+r = await call('POST', '/orders', body({ discount_percent: 10 }), cashier); ok('cashier with grant can discount', r.s === 200 || r.s === 201, r.s);
+r = await call('PUT', '/permissions', { role: 'cashier', feature: 'discounts', action: 'approve', allowed: false }, owner); ok('owner revokes', r.s === 200);
+r = await call('POST', '/orders', body({ discount_percent: 10 }), cashier); ok('refused again after revoke', r.s === 403, r.s);
+r = await call('POST', '/orders', body({ discount_percent: 10 }), null); ok('no login refused', r.s === 401);
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

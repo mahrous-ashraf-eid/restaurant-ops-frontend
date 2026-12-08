@@ -1,0 +1,30 @@
+[
+ {
+  "app": "hub",
+  "hits": []
+ },
+ {
+  "app": "cashier",
+  "hits": []
+ },
+ {
+  "app": "warehouse",
+  "hits": []
+ },
+ {
+  "app": "cost",
+  "hits": []
+ },
+ {
+  "app": "accounts",
+  "hits": []
+ },
+ {
+  "app": "owner",
+  "hits": []
+ },
+ {
+  "app": "taqum",
+  "hits": []
+ }
+]

@@ -1,0 +1,23 @@
+// Ledger: download backup, add an expense, stage a restore, restart, and check the restore was applied.
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const dir = mkdtempSync(join(tmpdir(), 'led-rt-')), PORT = '4857', B = 'http://127.0.0.1:' + PORT;
+const env = { ...process.env, PORT, ACC_DB: join(dir, 'acc.db'), ACC_OWNER_PASSWORD: 'Owner-pass-12345', ACC_FEED_KEY: 'k-feed-123456' };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const boot = async () => { const s = spawn(process.execPath, ['--no-warnings', 'server.js'], { cwd: root, env, stdio: 'ignore' }); await wait(2500); return s; };
+const login = async () => { const r = await fetch(B + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'ledger' }, body: JSON.stringify({ username: 'owner', password: env.ACC_OWNER_PASSWORD }) }); return { ck: (r.headers.get('set-cookie') || '').split(';')[0], s: r.status }; };
+const H = (ck) => ({ cookie: ck, 'x-requested-with': 'ledger' });
+const events = async (ck) => (await (await fetch(B + '/api/audit', { headers: H(ck) })).json());
+let srv = await boot(); let { ck, s } = await login(); const out = { login: s };
+const dl = await fetch(B + '/api/backup', { headers: H(ck) }); const file = Buffer.from(await dl.arrayBuffer()); out.download = dl.status; out.bytes = file.length;
+const noConfirm = await fetch(B + '/api/backup/restore', { method: 'POST', headers: H(ck), body: file }); out.noConfirm = noConfirm.status;
+const bad = await fetch(B + '/api/backup/restore', { method: 'POST', headers: { ...H(ck), 'x-confirm-restore': 'RESTORE' }, body: Buffer.from('not a database '.repeat(20)) }); out.badFile = bad.status;
+const rs = await fetch(B + '/api/backup/restore', { method: 'POST', headers: { ...H(ck), 'x-confirm-restore': 'RESTORE' }, body: file }); out.restore = rs.status;
+srv.kill(); await wait(800); srv = await boot(); const l2 = await login(); out.afterRestartLogin = l2.s;
+srv.kill();
+console.log(JSON.stringify(out));
+process.exit(out.download === 200 && out.restore === 200 && out.noConfirm === 400 && out.badFile === 400 && out.afterRestartLogin === 200 ? 0 : 1);

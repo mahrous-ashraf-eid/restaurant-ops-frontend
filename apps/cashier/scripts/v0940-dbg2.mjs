@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4600';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const owner=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'manager', pin:'2222',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();
+page.on('console',m=>{if(m.type()==='error')console.log('ERR:',m.text().slice(0,300));});
+page.on('pageerror',e=>console.log('PAGEERR:',String(e).slice(0,400)));
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},owner);
+await page.reload({waitUntil:'networkidle0'});await sleep(2200);
+await page.evaluate(x=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes(x))?.click();},'الإعدادات');await sleep(2500);
+await browser.close();

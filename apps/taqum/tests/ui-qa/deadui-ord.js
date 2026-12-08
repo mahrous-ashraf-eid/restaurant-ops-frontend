@@ -1,0 +1,20 @@
+const { spawn, execSync } = require('child_process'), { launch, sleep } = require('./lib.js'), { crawl } = require('./deadui.js');
+(async () => {
+  const D = '/tmp/ord-ui2'; execSync(`rm -rf ${D}; mkdir -p ${D}; cp -r /tmp/proj2/demo-ordering/. ${D}/; rm -rf ${D}/data`);
+  const env = { ...process.env, PORT: '4923', TRUST_PROXY: '1' };
+  let srv = spawn('node', ['--no-warnings', 'server.js'], { cwd: D, env, stdio: 'ignore' }); await sleep(3000);
+  execSync('node create-owner.js topowner >/dev/null; NEW_PASSWORD=Owner-pass-12345 node set-password.js topowner', { cwd: D, env: { ...env, OWNER_PASSWORD: 'Owner-pass-12345' }, stdio: 'ignore' }); srv.kill(); await sleep(800);
+  srv = spawn('node', ['--no-warnings', 'server.js'], { cwd: D, env, stdio: 'ignore' }); await sleep(3000);
+  const b = await launch(9340); await b.view(1100, 900);
+  await b.go('http://127.0.0.1:4923/admin.html'); await sleep(1500);
+  const lr = await (await fetch('http://127.0.0.1:4923/api/login', { method: 'POST', body: JSON.stringify({ username: 'topowner', password: 'Owner-pass-12345' }) })).json(); console.log('login', Object.keys(lr).join(','));
+  const pr = await fetch('http://127.0.0.1:4923/api/admin/password', { method: 'POST', headers: { authorization: 'Bearer ' + lr.token }, body: JSON.stringify({ password: 'Owner-final-pass-123', new: 'Owner-final-pass-123' }) }); console.log('pw', pr.status, await pr.text());
+  const lr2 = await (await fetch('http://127.0.0.1:4923/api/login', { method: 'POST', body: JSON.stringify({ username: 'topowner', password: 'Owner-final-pass-123' }) })).json();
+  await b.ev(`localStorage.sw_t=${JSON.stringify(lr2.token)}`); await b.go('http://127.0.0.1:4923/admin.html'); await sleep(2500);
+  const names = JSON.parse(await b.ev(`JSON.stringify([...document.querySelectorAll('.tabs button')].map(x=>x.innerText.trim()))`) || '[]'); console.log('tabs', names.length, names.join(' | '));
+  const from = +process.env.FROM || 0, to = +process.env.TO || 99;
+  const r = await crawl(b, { name: 'ord', tabUrls: names.map((t,i)=>({t,i})).slice(from, to).map(({t,i}) => ({ name: t, url: 'http://127.0.0.1:4923/admin.html', js: `document.querySelectorAll('.tabs button')[${i}].click()` })), settle: 500, limit: 40, skip: /خروج|logout/ });
+  console.log('seen', r.seen.join(', ')); console.log('total', r.total, 'dead', r.dead.length); r.dead.forEach(d => console.log(d.screen, '|', d.el, '|', d.html.slice(0, 120)));
+  console.log('issues', JSON.stringify(r.issues.slice(0, 6)));
+  b.close(); srv.kill(); process.exit(0);
+})();

@@ -1,0 +1,62 @@
+{
+  "name": "restaurant-ops-owner",
+  "version": "2.32.1",
+  "description": "نور البحر - لوحة تحكم المالك (owner dashboard: branches, finance, HR, quality, production, inventory, cost control)",
+  "main": "electron/main.js",
+  "scripts": {
+    "seed": "node seed.js",
+    "seed:force": "node seed.js --force",
+    "start": "node server.js",
+    "test": "node --test tests/first-run.test.mjs tests/safety-replace.test.mjs tests/login-hardening.test.cjs tests/security-hardening.test.mjs tests/survive-error.test.cjs tests/settings-isolation.test.mjs tests/features-registry.test.mjs tests/app-links.test.mjs tests/link-e2e.test.mjs tests/demo-data-guard.test.mjs",
+    "test:firstrun": "node --test tests/first-run.test.mjs",
+    "desktop": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.demo.owner",
+    "productName": "Nour El Bahr Owner",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "electron/**",
+      "server.js",
+      "seed.js",
+      "public/**",
+      "security/**",
+      "data/base.db",
+      "data/demo-feed/**",
+      "package.json",
+      "update-config.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.example.invalid/owner/"
+      }
+    ]
+  }
+}

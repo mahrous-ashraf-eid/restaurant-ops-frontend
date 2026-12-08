@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-ops-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Nour El Bahr suite: cashier, warehouse, cost, accounts, owner, taqum, hub",
+  "scripts": {
+    "postinstall": "npm --prefix apps/cashier install",
+    "start": "node launcher.cjs",
+    "seed": "node scripts/seed-demo.js",
+    "verify": "node scripts/seed-demo.js --verify",
+    "test:migrate": "node apps/cashier/tests/migrate-access.test.mjs",
+    "check:apps": "node scripts/check-apps.js",
+    "test:dishes": "node --test apps/cashier/tests/dishes.test.mjs",
+    "test:branch": "cd apps/accounts && node --no-warnings tests/branch-isolation.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

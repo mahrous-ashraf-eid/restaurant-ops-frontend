@@ -1,0 +1,26 @@
+const B='http://localhost:3003';let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+(async()=>{const l=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const o={cookie:'fh_sess_cost='+l.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+const P=(c,p,b)=>fetch(B+p,{method:'POST',headers:{...c,...X()},body:JSON.stringify(b)});
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+let r=await fetch(B+'/api/stock-balance?from=2020-01-01&to='+today,{headers:o});let j=await r.json();
+ok('balance 200 with rows',r.status==200&&j.rows.length>0&&j.valuation);
+ok('closing = opening + in - out - waste for every row',j.rows.every(x=>Math.abs(x.close_qty-(x.open_qty+x.in_qty+x.return_qty-x.out_qty-x.waste_qty))<0.01));
+const st=await (await fetch(B+'/api/items',{headers:o})).json();
+ok('closing matches live stock for all-time range',j.rows.every(x=>{const s=st.find(i=>i.id==x.item_id);return Math.abs(s.qty-x.close_qty)<0.01}));
+ok('unit_kind inferred',j.rows.every(x=>['weight','volume','count'].includes(x.unit_kind)));
+const a=await (await fetch(B+'/api/stock-balance?from=2020-01-01&to=2020-01-31',{headers:o})).json();
+const b2=await (await fetch(B+'/api/stock-balance?from=2020-02-01&to='+today,{headers:o})).json();
+ok('period before data is empty',a.rows.every(x=>x.close_qty==0));
+ok('opening of later period = closing of earlier (all-time)',b2.rows.every(x=>Math.abs(x.open_qty-0)<0.01));
+r=await fetch(B+'/api/stock-balance?from=2026-05-02&to=2026-05-01',{headers:o});ok('bad range 400',r.status==400);
+const id=j.rows[0].item_id;
+r=await P(o,'/api/items/update',{id,category:'مأكولات بحرية',unit_kind:'weight'});ok('update category',r.status==200);
+j=await (await fetch(B+'/api/stock-balance',{headers:o})).json();const x=j.rows.find(i=>i.item_id==id);ok('category saved',x.category=='مأكولات بحرية'&&x.unit_kind=='weight');
+r=await P(o,'/api/items/update',{id,unit_kind:'bogus'});ok('bad kind 400',r.status==400);
+r=await P(o,'/api/items/update',{id:99999,category:'x'});ok('unknown item 404',r.status==404);
+const stf=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({user:'staff1',password:'staff1234'})});const sc={cookie:'fh_sess_cost='+stf.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+ok('staff denied balance',[401,403].includes((await fetch(B+'/api/stock-balance',{headers:sc})).status));
+ok('anon denied',(await fetch(B+'/api/stock-balance')).status==401);
+{const c=await (await fetch(B+'/api/consistency',{headers:o})).json();ok('consistency has checks, read-only GET',c.checks.length>=6&&c.checks.every(k=>k.label_ar));ok('consistency anon denied',(await fetch(B+'/api/consistency')).status==401);ok('consistency staff denied',[401,403].includes((await fetch(B+'/api/consistency',{headers:sc})).status))}
+process.exit(fail?1:0)})();

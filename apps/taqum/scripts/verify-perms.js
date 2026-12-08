@@ -1,0 +1,31 @@
+const puppeteer = require('puppeteer-core');
+const BASE='http://127.0.0.1:4700';
+(async()=>{
+  let cookie='';
+  const api = async (m,p,body)=>{ const r=await fetch(BASE+p,{method:m,headers:{'Content-Type':'application/json',Cookie:cookie},body:body?JSON.stringify(body):undefined}); const sc=r.headers.get('set-cookie'); if(sc) cookie=sc.split(';')[0]; return {s:r.status,j:await r.json().catch(()=>null)}; };
+  await api('POST','/api/auth/login',{username:'demo-emp-sara',password:'demo-1234'});
+  if(!cookie) throw new Error('login failed');
+  const daily=(await api('GET','/api/attendance/daily'));
+  console.log('emp daily rows:',daily.j.rows.length,'(all own:',daily.j.rows.every(x=>x.code==='DEM-0003'),')');
+  const labor=(await api('GET','/api/labor/summary'));
+  console.log('emp labor/summary:',labor.s);
+  const payroll=(await api('GET','/api/payroll/runs'));
+  console.log('emp payroll:',payroll.s);
+  const punches=(await api('GET','/api/attendance/punches'));
+  console.log('emp punches rows:',punches.j.rows.length,'(all own:',punches.j.rows.every(x=>x.employee_code==='DEM-0003'),')');
+  if(labor.s!==403||payroll.s!==403) throw new Error('forbidden check failed');
+  const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage(); await page.setViewport({width:1440,height:1000});
+  await page.goto(BASE,{waitUntil:'networkidle0',timeout:20000});
+  await page.type('input[name=username]','demo-emp-sara');
+  await page.type('input[name=password]','demo-1234');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('nav',{timeout:10000});
+  await new Promise(r=>setTimeout(r,800));
+  const skip=await page.$('.tour-card [data-x=skip]'); if(skip){await skip.click();await new Promise(r=>setTimeout(r,300));}
+  await page.evaluate(()=>{location.hash='#/my';});
+  await new Promise(r=>setTimeout(r,1200));
+  await page.screenshot({path:'/downloads/taqum-38-emp-selfscope.png'});
+  await browser.close();
+  console.log('ok screenshot');
+})().catch(e=>{console.error('FAIL:',e.message);process.exit(1)});

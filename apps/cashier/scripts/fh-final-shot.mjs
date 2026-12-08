@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--lang=ar'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1.5 });
+const u = await fetch('http://localhost:4600/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'general-manager', pin: '1111', branch: 'b1' }) }).then(r => r.json());
+await p.goto('http://localhost:4600', { waitUntil: 'networkidle0' });
+await p.evaluate(u => sessionStorage.setItem('fh-user', JSON.stringify(u)), u);
+await p.reload({ waitUntil: 'networkidle0' });
+await new Promise(r => setTimeout(r, 1500));
+await p.screenshot({ path: 'shots/f02-pos.png' });
+await b.close();

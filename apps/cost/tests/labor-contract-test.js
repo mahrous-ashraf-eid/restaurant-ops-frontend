@@ -1,0 +1,20 @@
+const B='http://localhost:3003',K={'x-fh-key':'demo-fh-key','content-type':'application/json'};let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+(async()=>{const d=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const S=async(q)=>(await (await fetch(B+'/api/summary?'+q,{headers:K})).json());
+let s=await S('days=1&branch=b1');ok('labor block exists, additive',s.labor&&s.labor.complete===false&&'labor_pct_of_sales' in s.labor&&s.labor_cost!==undefined);
+const sale=await fetch(B+'/api/events/sale',{method:'POST',headers:K,body:JSON.stringify({event_id:'e-labor-ls1',source:'cashier',branch:'b1',order_id:'o1',ts:new Date().toISOString(),payment:'cash',status:'paid',demo:true,items:[{sku:'UNK-1',name:'صنف مجهول',qty:1,unit_price:10000}]})});ok('sale accepted',sale.status==200);
+let r=await fetch(B+'/api/events/labor-cost',{method:'POST',headers:K,body:JSON.stringify({demo:true,rows:[{event_id:'lc1',branch:'b1',date:d,gross_cost:2500,overtime_hours:3},{event_id:'bad',branch:'b1',date:'x',gross_cost:1},{event_id:'neg',branch:'b1',date:d,gross_cost:-5}]})});let j=await r.json();ok('daily row stored, 2 bad rejected',j.stored==1&&j.rejected==2);
+r=await fetch(B+'/api/events/labor-cost',{method:'POST',headers:K,body:JSON.stringify({demo:true,rows:[{event_id:'lc1',branch:'b1',date:d,gross_cost:9999}]})});j=await r.json();ok('replay by event_id is a duplicate',j.duplicates==1&&j.stored==0);
+s=await S('days=1&branch=b1');const L=s.labor;
+ok('sales 10000, labor 2500 -> labor % = 25',Math.abs(L.cost-2500)<1e-6&&Math.abs(L.labor_pct_of_sales-0.25)<1e-9&&s.revenue==10000);
+ok('prime cost = cogs + 2500',Math.abs(L.prime_cost-(s.cogs+2500))<1e-6);
+ok('complete=false while COGS incomplete (unmapped item)',L.complete===false&&L.incomplete_reasons.some(x=>/COGS/.test(x)));
+ok('overtime hours carried',L.overtime_hours==3);
+ok('by_branch and daily present',L.by_branch.length==1&&L.by_branch[0].branch=='b1'&&L.daily.length==1&&L.daily[0].labor==2500&&L.daily[0].revenue==10000);
+ok('no names or salaries in the block',!/name|salary|employee/i.test(JSON.stringify(L).replace('no employee names or pay','')));
+// monthly rows spread evenly
+const mo=d.slice(0,7),dm=new Date(+d.slice(0,4),+d.slice(5,7),0).getDate();
+await fetch(B+'/api/events/labor-cost',{method:'POST',headers:K,body:JSON.stringify({demo:true,periods:[{branch:'b3',month:mo,gross_cost:30*dm*100,headcount:5}]})});
+s=await S('days=1&branch=b3');ok('monthly row spread evenly per day (30*dm*100/dm = 3000)',Math.abs(s.labor.cost-3000)<1e-6);
+s=await S('days=1&branch=b2');ok('no labor data for a branch: pct stays derived from local estimate, flagged not complete',s.labor.complete===false);
+process.exit(fail?1:0)})();

@@ -1,0 +1,10 @@
+{
+  "appId": "eg.demo.taqum.demo",
+  "appName": "تقوم (تجريبي)",
+  "webDir": "../public",
+  "server": {
+    "androidScheme": "https",
+    "url": "http://10.0.2.2:4700",
+    "cleartext": true
+  }
+}

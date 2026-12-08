@@ -1,0 +1,33 @@
+const puppeteer = require('puppeteer-core');
+const BASE='http://127.0.0.1:4700';
+(async()=>{
+  const login=async(u)=>{const r=await fetch(BASE+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:'demo-1234'})});const sc=r.headers.get('set-cookie');return sc.split(';')[0];};
+  const api=async(ck,m,p,b)=>{const r=await fetch(BASE+p,{method:m,headers:{'Content-Type':'application/json',Cookie:ck},body:b?JSON.stringify(b):undefined});return{s:r.status,j:await r.json().catch(()=>null)};};
+  const sara=await login('demo-emp-sara');
+  const y='2026-11-24';
+  const fr=await api(sara,'POST','/api/me/fix-requests',{date:y,punch_time:'02:10',type:'out',reason:'نسيت أبصم انصراف، الجهاز كان مش شغال'});
+  console.log('sara submits:',fr.s,JSON.stringify(fr.j).slice(0,120));
+  const mgr=await login('demo-hr');
+  const list=await api(mgr,'GET','/api/fix-requests');
+  const mine=list.j.requests.find(x=>x.date===y&&x.type==='out'&&x.status==='pending');
+  console.log('mgr sees pending:',!!mine,mine&&mine.employee_name);
+  const dec=await api(mgr,'POST','/api/fix-requests/'+mine.id+'/decide',{decision:'approved',note:'تمام، متأكد من الكاميرا'});
+  console.log('approve:',dec.s,JSON.stringify(dec.j).slice(0,100));
+  const day=await api(mgr,'GET','/api/attendance/daily?date='+y);
+  const row=day.j.rows.find(x=>x.code==='DEM-0003');
+  console.log('sara day after approval:',row.status,'last_out:',row.last_out);
+  const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+  const page=await browser.newPage(); await page.setViewport({width:1440,height:1000});
+  await page.goto(BASE,{waitUntil:'networkidle0',timeout:20000});
+  await page.type('input[name=username]','demo-hr');
+  await page.type('input[name=password]','demo-1234');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('nav',{timeout:10000});
+  await new Promise(r=>setTimeout(r,600));
+  const skip=await page.$('.tour-card [data-x=skip]'); if(skip){await skip.click();await new Promise(r=>setTimeout(r,300));}
+  await page.evaluate(()=>{location.hash='#/attendance';});
+  await new Promise(r=>setTimeout(r,1500));
+  await page.screenshot({path:'/downloads/taqum-44-fixflow-mgr.png'});
+  await browser.close();
+  console.log('ok');
+})().catch(e=>{console.error('FAIL:',e.message);process.exit(1)});

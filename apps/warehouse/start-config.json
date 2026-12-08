@@ -1,0 +1,14 @@
+{
+ "name": "Nour El Bahr Warehouse",
+ "port": 3007,
+ "cmd": [
+  "node",
+  "server.js"
+ ],
+ "install": false,
+ "minNode": [
+  22,
+  5
+ ],
+ "env": {}
+}

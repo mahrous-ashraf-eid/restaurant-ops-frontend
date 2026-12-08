@@ -1,0 +1,14 @@
+{
+ "name": "Nour El Bahr Ledger",
+ "port": 4800,
+ "cmd": [
+  "node",
+  "server.js"
+ ],
+ "install": false,
+ "minNode": [
+  22,
+  5
+ ],
+ "env": {}
+}

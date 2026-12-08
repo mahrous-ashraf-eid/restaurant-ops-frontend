@@ -1,0 +1,13 @@
+const B='http://localhost:3003';let f=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)f++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+(async()=>{const l=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const o={cookie:'fh_sess_cost='+l.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+let r=await fetch(B+'/api/forecast',{headers:o});let j=await r.json();
+ok('forecast default tomorrow with rows',r.status==200&&j.rows.length>0&&j.estimated&&j.suggestion_only&&j.formula.base);
+ok('rows sorted desc',j.rows.every((x,i)=>!i||j.rows[i-1].expected>=x.expected));
+ok('demo label',typeof j.demo=='boolean');
+const fri='2026-11-27';let a=await (await fetch(B+'/api/forecast?date='+fri,{headers:o})).json();ok('friday multiplier 1.2 by default',a.multiplier==1.2);
+const p=await fetch(B+'/api/forecast-settings',{method:'POST',headers:{...o,...X()},body:JSON.stringify({friday:1.5,ramadan:1.1,ramadan_on:true,holidays:['2026-11-28']})});const pj=await p.json();ok('settings saved',p.status==200&&pj.friday==1.5&&pj.ramadan_on);
+a=await (await fetch(B+'/api/forecast?date='+fri,{headers:o})).json();ok('friday x ramadan = 1.65',Math.abs(a.multiplier-1.65)<1e-9);
+const bad=await (await fetch(B+'/api/forecast-settings',{method:'POST',headers:{...o,...X()},body:JSON.stringify({friday:99})})).json();ok('out-of-range multiplier ignored',bad.friday==1.5);
+ok('anon 401',(await fetch(B+'/api/forecast')).status==401);
+process.exit(f?1:0)})();

@@ -1,0 +1,52 @@
+/* v3.48: شريط إجراء موحّد — الشريط ده إجراء مش حالة: أيقونة + نص + زرار تنفيذ واحد بشكل واحد في كل التطبيقات */
+.fh-action-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--fh-r-card);background:#FFF7F5;border:1px solid #F1C7C2;margin-bottom:14px}
+.fh-action-strip .fh-as-ic{flex:0 0 auto;width:34px;height:34px;border-radius:var(--fh-r-btn);background:#FDEAE7;color:#B3261E;display:flex;align-items:center;justify-content:center}
+.fh-action-strip .fh-as-tx{flex:1;min-width:0;font-size:var(--fh-fs-15);line-height:1.55;color:#3b2a28}
+.fh-action-strip .fh-as-tx b{font-weight:700;color:#8f1f16}
+.fh-action-strip .btn{flex:0 0 auto;height:36px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+
+/* v3.49: ترويسة موحّدة في السبعة — دوائر 40px بيضا بدون أي حلقة دهبية، وشرائح الفرع بنفس المقاس */
+.fh-corner .fh-circle,.fh-corner-inline .fh-circle,#fhCorner .fh-circle,.w2-acts .fh-circle{width:40px!important;height:40px!important;min-width:40px;background:#fff!important;border:1px solid var(--hx-bd,#dde6df)!important;box-shadow:none!important;outline:none!important;color:var(--hx-g,#0e5a3a)!important}
+.fh-corner .fh-circle.lang,.w2-acts .fh-circle.lang{border:1px solid var(--hx-bd,#dde6df)!important}
+.fh-corner .fh-circle.lang svg,.w2-acts .fh-circle.lang svg{width:22px!important;height:22px!important;stroke:currentColor!important}
+[data-mode="dark"] .fh-corner .fh-circle.mode,[data-theme="dark"] .fh-corner .fh-circle.mode{color:var(--hx-g,#0e5a3a)!important}
+.fh-brchip,.fh-br,.w2-sel-branch,.top-branch,.fh-brwrap>button{background:#fff!important;border:1px solid var(--hx-bd,#dde6df)!important;border-radius:var(--fh-r-card)!important;height:40px!important;min-height:40px!important;box-shadow:none!important}
+/* سطر «<التطبيق> — <الاسم>»: مكوّن واحد، على نفس محور الدوائر (±1px) */
+#app-user-line{position:fixed;top:33px;right:150px;z-index:60;flex:0 0 auto;align-self:flex-start;height:auto;box-sizing:border-box;padding-inline-end:16px;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:var(--fh-fs-20);font-weight:700;line-height:1.3;color:var(--hx-ink,#16281f);text-align:right;direction:rtl;margin:0 0 6px}
+#app-user-line b{font-weight:700}
+@media (max-width:860px){#app-user-line{font-size:var(--fh-fs-20)}}
+
+/* v3.52: المخزن — الهيدر عنده سطر فرعي فوق بعضه مع سطر الاسم، فالسطر بيقعد ثابت يمين فوق والهيدر بيوسّع من فوق */
+
+/* v3.53: شريط البيانات التجريبية — شكل واحد كامل العرض في السبعة، وبيظهر بس لما الأرقام المعروضة فيها مزروع */
+.fh-demo-bar{display:block;width:100%;background:#F6E7B4;color:#5a4300;text-align:center;font-size:var(--fh-fs-13);font-weight:600;padding:6px 10px;border-bottom:1px solid #e3d08f;box-sizing:border-box}
+@media print{.fh-demo-bar{display:none!important}}
+
+/* v3.54: كبسولة أدوات الترويسة — نفس قيم التكاليف: خلفية --hx-card2، radius 999px، حشو 5px 7px، ظل 0 2px 12px rgba(0,0,0,.10)، فراغ 8px */
+.fh-corner,.w2-acts,.top-tools,.fh-circles,.hdr-tools,.tt-wrap{background:var(--hx-card2,#eef3ef)!important;border-radius:var(--fh-r-card)!important;padding:5px 7px!important;box-shadow:var(--fh-shadow)!important;gap:8px!important;align-items:center!important;display:flex!important;width:auto!important;border:0!important}
+.fh-corner .fh-circle,.w2-acts .fh-circle,.top-tools .fh-circle{border:1px solid var(--hx-bd,#dde6df)!important}
+@media print{.fh-corner,.w2-acts,.top-tools,.fh-circles,.hdr-tools{display:none!important}}
+
+/* v3.55: مسافة واحدة للترويسة — اللوجو والاسم والكبسولة على سطر واحد (top = 33px) */
+.fh-corner,.w2-acts,.fh-circles,.hdr-tools{top:33px!important}
+
+/* v3.56: شيب الهوية — مكوّن مستقل بقيم من توكنز، تبديل شكله تغيير قيم مش إعادة بناء */
+:root{--fh-chip-h:40px;--fh-chip-bg:#ffffff;--fh-chip-bd:#dde6df;--fh-chip-r:14px;--fh-chip-fs:var(--fh-fs-13);--fh-chip-fw:600;--fh-chip-fg:#0b5c3f;--fh-chip-px:16px;--fh-chip-gap:8px}
+#app-user-line,.app-user-line,#who{display:inline-flex!important;align-items:center;height:var(--fh-chip-h);min-height:var(--fh-chip-h);background:var(--fh-chip-bg);border:1px solid var(--fh-chip-bd);border-radius:var(--fh-chip-r);padding:0 var(--fh-chip-px)!important;font-size:var(--fh-chip-fs)!important;font-weight:var(--fh-chip-fw)!important;color:var(--fh-chip-fg)!important;line-height:1;white-space:nowrap;box-sizing:border-box;font-family:'Cairo',Tahoma,Arial,sans-serif;box-shadow:none}
+html[data-fh-app="hub"] #who{margin:0}
+/* v3.60: الكاشير الشيب بتاعه جوّا هيدر متحوّل (transform)، فالـfixed بيتحسب بالنسبة للأب — بنستخدم إزاحة نسبية بنفس القيمة */
+html[data-fh-app="cashier"] #app-user-line{position:relative!important;top:0!important;right:auto!important;margin:33px 0 8px auto!important}
+
+/* v3.62: شيب الهوية — نمط «كبسولة واحدة مقسومة» بقيم توكنز (تبديل الشكل = تغيير قيم) */
+:root{--fh-chip-h:40px;--fh-chip-r:20px;--fh-chip-pad:6px;--fh-chip-bg:#ffffff;--fh-chip-bd:#dde6df;--fh-id-ic:28px;--fh-id-ic-r:9px;--fh-id-ic-bg:#e6f0e9;--fh-id-div-h:20px;--fh-id-gap:4px;--fh-id-app-fs:var(--fh-fs-13);--fh-id-app-fw:800;--fh-id-user-fs:var(--fh-fs-13);--fh-id-user-fw:700;--fh-id-user-fg:#5E7064;--fh-id-fg:#0b5c3f}
+#app-user-line,.fh-identity-chip{display:inline-flex!important;align-items:center!important;gap:8px!important;height:var(--fh-chip-h)!important;min-height:var(--fh-chip-h);background:var(--fh-chip-bg)!important;border:1px solid var(--fh-chip-bd)!important;border-radius:var(--fh-chip-r)!important;padding:0 var(--fh-chip-pad)!important;box-sizing:border-box;white-space:nowrap;font-family:'Cairo',Tahoma,Arial,sans-serif!important;color:var(--fh-id-fg)!important}
+#app-user-line .fh-id-ic{width:var(--fh-id-ic);height:var(--fh-id-ic);border-radius:var(--fh-id-ic-r);background:var(--fh-id-ic-bg);color:var(--fh-id-fg);display:grid;place-items:center;flex:none}
+#app-user-line .fh-id-app{font-size:var(--fh-id-app-fs);font-weight:var(--fh-id-app-fw);color:var(--fh-id-fg);line-height:1}
+#app-user-line .fh-id-div{width:1px;height:var(--fh-id-div-h);background:var(--fh-chip-bd);margin:0 var(--fh-id-gap);flex:none}
+#app-user-line .fh-id-user{font-size:var(--fh-id-user-fs);font-weight:var(--fh-id-user-fw);color:var(--fh-id-user-fg);line-height:1}
+#app-user-line .fh-id-arrow{font-size:var(--fh-fs-13);color:var(--fh-id-user-fg);line-height:1}
+
+/* v3.65: عنوان الهب الفرعي في سطر لوحده تحت الشيب (مش ملزوق جنبه) */
+html[data-fh-app="hub"] #sub{display:block;margin-top:4px}
+
+/* v3.71: تاريخ كارت «دفتر اليوم» في الحسابات ملزوق شمال — بيخص الحسابات مش الكاشير */

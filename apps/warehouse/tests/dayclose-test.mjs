@@ -1,0 +1,46 @@
+// Warehouse day close (see dayclose-test.sh).
+const B = 'http://127.0.0.1:4698';
+async function call(m, p, b, ck) { const r = await fetch(B + p, { method: m, headers: { 'content-type': 'application/json', 'x-requested-with': 'warehouse-app', ...(ck ? { cookie: ck } : {}) }, body: b && m !== 'GET' ? JSON.stringify(b) : undefined }); let j = {}; try { j = await r.json(); } catch {} return { s: r.status, j, ck: (r.headers.get('set-cookie') || '').split(';')[0] }; }
+const lg = async (u, p) => { const x = await call('POST', '/api/login', { username: u, password: p }); if (x.j && x.j.must_change) await call('POST', '/api/password', { old: p, new: p + 'x9' }, x.ck); const y = x.j && x.j.must_change ? await call('POST', '/api/login', { username: u, password: p + 'x9' }) : x; return y.ck; };
+const sleep = ms => new Promise(r => setTimeout(r, ms)); const near = (a, b) => Math.abs(a - b) < 0.011;
+let bad = 0, C = 0; const ck = (n, c, x) => { C++; if (!c) { bad++; console.log('FAIL', n, x === undefined ? '' : JSON.stringify(x)); } };
+(async () => {
+  const O = await lg('owner', 'Owner-pass-12345');
+  const br = (await call('GET', '/api/branches', null, O)).j, id = s => br.find(x => x.slug === s).id;
+  for (const [u, b2, r] of [['dc-t', 'b1', 'storekeeper'], ['dc-m', 'b3', 'storekeeper'], ['dc-w', 'b1', 'worker']]) await call('POST', '/api/users', { username: u, name: u, role: r, branch: b2, password: 'Store-pass-1234' }, O);
+  const T = await lg('dc-t', 'Store-pass-1234'), M = await lg('dc-m', 'Store-pass-1234'), W = await lg('dc-w', 'Store-pass-1234');
+  await call('POST', '/api/items', { name: 'صنف إقفال ' + Date.now(), unit: 'كجم', category: 'جاف', min_qty: 1 }, O);
+  const it = (await call('GET', '/api/items', null, O)).j.find(i => i.name.startsWith('صنف إقفال'));
+  await call('POST', '/api/receive', { item_id: it.id, qty: 10, unit_cost: 50, idem: 'dc-rcv-00001' }, T);
+  await call('POST', '/api/receive', { item_id: it.id, qty: 5, unit_cost: 60, idem: 'dc-rcv-00002' }, T);
+  await call('POST', '/api/waste', { item_id: it.id, qty: 1, reason: 'تالف اختبار', idem: 'dc-wst-00001' }, T);
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  let r = await call('GET', '/api/day-close?date=' + day, null, T);
+  ck('preview works for storekeeper', r.s === 200 && r.j.live.moves.in.n === 2 && r.j.live.moves.waste.n === 1, r.j);
+  ck('preview values right (receipts 10x50+5x60=800, waste 1 x average 800/15 = 53.33, v2.21: average cost is the default)', r.j.live.moves.in.value === 800 && r.j.live.moves.waste.value === 53.33, r.j.live.moves);
+  ck('not closed yet', r.j.record === null);
+  r = await call('POST', '/api/day-close', { date: day }, W); ck('worker cannot close (403)', r.s === 403, r.s);
+  r = await call('POST', '/api/day-close', { date: day }, null); ck('no login refused', r.s === 401, r.s);
+  r = await call('POST', '/api/day-close', { date: '2099-01-01' }, T); ck('future day refused', r.s === 400, r.s);
+  r = await call('POST', '/api/day-close', { date: 'abc' }, T); ck('bad date refused', r.s === 400, r.s);
+  r = await call('POST', '/api/day-close', { date: day, wh: id('b3') }, T); ck('close on a foreign branch refused 403 (v2.12)', r.s === 403 && r.j.code === 'foreign_branch', r);
+  r = await call('GET', '/api/day-close?date=' + day, null, T); ck('refused close left the day open', r.j.record === null || r.j.record.status !== 'closed', r.j.record);
+  r = await call('POST', '/api/day-close', { date: day }, T); ck('close on own branch works', r.s === 200 && r.j.wh === id('b1') && r.j.record.status === 'closed', r.j.wh);
+  r = await call('POST', '/api/day-close', { date: day }, T); ck('closing twice refused (409)', r.s === 409, r.s);
+  r = await call('GET', '/api/day-close?date=' + day, null, M); ck('other branch sees its own (not closed)', r.s === 200 && r.j.record === null && r.j.wh === id('b3'), r.j.record);
+  r = await call('GET', '/api/day-close?date=' + day + '&wh=' + id('b1'), null, M); ck('other branch cannot read b1 via wh param', r.j.wh === id('b3'), r.j.wh);
+  await call('POST', '/api/receive', { item_id: it.id, qty: 2, unit_cost: 70, idem: 'dc-rcv-00003' }, T);
+  r = await call('GET', '/api/day-close?date=' + day, null, T); ck('move after close is counted', r.j.moves_after_close === 1, r.j.moves_after_close);
+  ck('sealed totals unchanged', r.j.record.totals.moves.in.n === 2, r.j.record.totals.moves.in);
+  r = await call('POST', '/api/day-close/reopen', { date: day, reason: 'نسيت استلام' }, T); ck('storekeeper cannot reopen (403)', r.s === 403, r.s);
+  r = await call('POST', '/api/day-close/reopen', { date: day, wh: id('b1'), reason: 'x' }, O); ck('reopen needs a real reason (400)', r.s === 400, r.s);
+  r = await call('POST', '/api/day-close/reopen', { date: day, wh: id('b3'), reason: 'سبب كافي' }, O); ck('reopen of a day that is not closed (404)', r.s === 404, r.s);
+  r = await call('POST', '/api/day-close/reopen', { date: day, wh: id('b1'), reason: 'نسيت استلام' }, O); ck('owner reopens with reason', r.s === 200 && r.j.record.status === 'reopened' && r.j.record.reopen_reason === 'نسيت استلام', r.j);
+  r = await call('POST', '/api/day-close', { date: day }, T); ck('close again after reopen', r.s === 200 && r.j.record.close_count === 2 && r.j.record.totals.moves.in.n === 3, r.j.record);
+  r = await call('POST', '/api/day-close/reopen', { date: day, wh: id('b1'), reason: 'مدير عام' }, O); ck('owner reopens again', r.s === 200);
+  r = await call('POST', '/api/day-close', { date: day, wh: id('b4') }, O); ck('owner must pick branch or gets the named one', r.s === 200 && r.j.wh === id('b4'), r.s);
+  r = await call('POST', '/api/day-close', { date: day }, O); ck('owner without a branch is asked to choose (400)', r.s === 400, r.s);
+  r = await call('GET', '/api/day-close/history?wh=' + id('b1'), null, O); ck('history lists the day with reopen reason', r.s === 200 && r.j.some(x => x.day === day && x.reopen_reason), r.j);
+  r = await call('GET', '/api/audit', null, O); const a = JSON.stringify(r.j); ck('close and reopen are in the audit log', /day_close/.test(a) && /day_reopen/.test(a));
+  console.log(C - bad + ' passed, ' + bad + ' failed'); process.exit(bad ? 1 : 0);
+})();

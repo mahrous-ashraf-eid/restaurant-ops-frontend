@@ -1,0 +1,66 @@
+{
+  "name": "restaurant-ops-taqum",
+  "version": "0.101.0",
+  "private": true,
+  "description": "طاقم — نظام الموارد البشرية والبصمة لنور البحر (نسخة تجريبية)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings scripts/seed.js",
+    "simulate": "node --no-warnings scripts/simulate-device.js",
+    "mock-cost": "node --no-warnings scripts/mock-cost-receiver.js",
+    "smoke": "node --no-warnings scripts/verify-ui.js",
+    "test": "node --no-warnings --test",
+    "desktop": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^13.2.2",
+    "argon2": "^0.41.1",
+    "express": "^4.21.2",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.demo.taqum-hr",
+    "productName": "Taqum HR",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "electron/**",
+      "server.js",
+      "src/**",
+      "public/**",
+      "fonts/**",
+      "security/**",
+      "package.json",
+      "update-config.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.example.invalid/taqum-hr/"
+      }
+    ]
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

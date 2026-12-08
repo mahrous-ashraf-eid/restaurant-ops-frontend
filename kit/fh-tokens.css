@@ -1,0 +1,67 @@
+/* ==========================================================================
+   shared/fh-tokens.css — v3.92-tokens
+   طبقة التصميم الواحدة لمنظومة «نور البحر». المصدر الوحيد لأي قيمة تصميم.
+   القاعدة: ممنوع أي قيمة تصميم صلبة في CSS أو JSX في أي تطبيق من السبعة —
+   كل حاجة من التوكنز اللي هنا. الملف ده متغيرات بس (مفيش أي قاعدة بتغيّر شكل
+   تطبيق مش مستخدمها)، فتحميله في أي تطبيق آمن.
+   ========================================================================== */
+
+:root {
+  /* ---------- ١) الخطوط: أربع أحجام بس، مفيش خامس، وأصغر خط 11 ---------- */
+  --fh-fs-11: 11px;   /* ثانوي: تلميحات، تسميات صغيرة، هامش */
+  --fh-fs-13: 13px;   /* أسطر وأزرار وأسماء */
+  --fh-fs-15: 15px;   /* اسم الصنف / السعر */
+  --fh-fs-20: 20px;   /* الإجمالي */
+  --fh-fs-min: 11px;
+
+  /* ---------- ٢) الزوايا: تلاتة بس ---------- */
+  --fh-r-btn: 10px;    /* أزرار */
+  --fh-r-field: 12px;  /* خانات الإدخال والجداول */
+  --fh-r-card: 14px;   /* كروت */
+
+  /* ---------- ٣) الظل: تعريف واحد للمنظومة كلها ---------- */
+  --fh-shadow: 0 1px 2px rgba(9, 32, 26, .06), 0 8px 22px rgba(9, 32, 26, .09);
+
+  /* ---------- ٤) البراند ---------- */
+  --fh-brand: #0E4B41;        /* لون البراند الواحد: الأزرار الأساسية والإجمالي */
+  --fh-on-brand: #FFFFFF;     /* النص فوق البراند */
+  --fh-brand-lift: #2E8B7B;   /* نفس اللون بدرجة أفتح — للوضع الغامق بس، لأن #0E4B41 على خلفية غامقة مش مقروء */
+
+  /* ---------- ٥) ألوان الفئات الثمانية الهادية (خلفية / نص) ---------- */
+  --fh-cat-fish-bg: #E6F1F7;      --fh-cat-fish-fg: #1F5F7A;      /* أسماك */
+  --fh-cat-tray-bg: #EFEAF7;      --fh-cat-tray-fg: #5B4B8A;      /* صواني */
+  --fh-cat-soup-bg: #FBEFE3;      --fh-cat-soup-fg: #8A5A22;      /* شوربة */
+  --fh-cat-rice-bg: #F7F3DA;      --fh-cat-rice-fg: #6F6318;      /* رز */
+  --fh-cat-shell-bg: #FBE9EC;     --fh-cat-shell-fg: #8F3A4B;     /* قشريات */
+  --fh-cat-grill-bg: #F3E7E1;     --fh-cat-grill-fg: #7E4630;     /* مشويات */
+  --fh-cat-drink-bg: #E4F2EC;     --fh-cat-drink-fg: #17604A;     /* مشروبات */
+  --fh-cat-extra-bg: #EDEFEE;     --fh-cat-extra-fg: #4A4A4A;     /* إضافات */
+
+  /* ---------- ٦) مساحة اللمس ---------- */
+  --fh-tap: 44px;        /* أقل ارتفاع لعنصر تفاعلي */
+  --fh-tap-soft: 40px;   /* الحد الأدنى مع حشو كفاية */
+
+  /* ---------- ٧) الترويسة الواحدة ---------- */
+  --fh-head-h: 56px;
+  --fh-head-gap: 10px;
+  --fh-head-pad: 10px 16px;
+}
+
+/* ==========================================================================
+   الترويسة الواحدة (اختيارية): اللوجو + اسم المنظومة + اسم المستخدم في سطر واحد،
+   ثابتة فوق (sticky). أي تطبيق بيستخدم الكلاس ده بياخد نفس الشكل.
+   ========================================================================== */
+.fh-head {
+  position: sticky; top: 0; z-index: 36;
+  display: flex; align-items: center; gap: var(--fh-head-gap);
+  min-height: var(--fh-head-h);
+  padding: var(--fh-head-pad);
+  box-sizing: border-box;
+}
+.fh-head-logo { width: 34px; height: 34px; flex: none; object-fit: contain; border-radius: var(--fh-r-btn); }
+.fh-head-suite { font-size: var(--fh-fs-15); font-weight: 800; white-space: nowrap; }
+.fh-head-user { font-size: var(--fh-fs-13); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fh-head-end { margin-inline-start: auto; display: flex; align-items: center; gap: var(--fh-head-gap); }
+
+/* أرقام لاتينية في المنظومة كلها: أي عنصر بيورّث الأرقام دي */
+.fh-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }

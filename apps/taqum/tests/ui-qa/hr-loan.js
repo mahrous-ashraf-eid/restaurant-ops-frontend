@@ -1,0 +1,23 @@
+const { spawn, execSync } = require('child_process'), { launch, sleep } = require('./lib.js'); const fs = require('fs');
+(async () => {
+  const env = { ...process.env, PORT: '4702', TAQUUM_DB: '/tmp/qa/hrl.db' }; execSync('rm -f /tmp/qa/hrl.db*');
+  execSync('node --no-warnings scripts/seed.js', { cwd: '/tmp/taq-run', env, stdio: 'ignore' });
+  const srv = spawn('node', ['--no-warnings', 'server.js'], { cwd: '/tmp/taq-run', env, stdio: 'ignore' }); await sleep(3500);
+  execSync('rm -rf /tmp/qa/prof9333'); const b = await launch(); await b.view(1000, 1300);
+  await b.go('http://127.0.0.1:4702/');
+  await b.ev(`(()=>{const f=document.querySelector('#loginForm');f.username.value='demo-owner';f.password.value='demo-1234';f.requestSubmit()})()`); await sleep(2500);
+  const P = (u, body, m = 'POST') => `fetch('${u}',{method:'${m}',headers:{'Content-Type':'application/json','X-Requested-With':'taqum'},body:${JSON.stringify(JSON.stringify(body))}}).then(r=>r.text())`;
+  const emp = await b.ev(`fetch('/api/employees').then(r=>r.json()).then(j=>String(j.employees[0].id))`);
+  console.log(await b.ev(P('/api/advances', { employee_id: +emp, amount: 20000, months: 4, reason: 'ظروف عائلية' })));
+  console.log(await b.ev(P('/api/advances', { employee_id: +emp, amount: 2000, months: 2, reason: 'سلفة صغيرة' })));
+  const aid = await b.ev(`fetch('/api/advances').then(r=>r.json()).then(j=>String(j.advances.find(a=>a.amount==20000).id))`);
+  const nm = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 7);
+  console.log(await b.ev(P('/api/advances/' + aid + '/override', { month: nm, amount: 7000 })));
+  console.log(await b.ev(P('/api/advances/' + aid + '/payoff', { amount: 1000 })));
+  await b.ev(`(()=>{const x=[...document.querySelectorAll('button')].find(e=>/تخط/.test(e.textContent));x&&x.click()})()`); await sleep(600);
+  await b.ev(`(()=>{const x=[...document.querySelectorAll('a,button,li,div')].find(e=>e.children.length<4&&/^\s*السلف والحوافز\s*$/.test(e.textContent));x&&x.click()})()`); await sleep(1500);
+  await b.shot('/tmp/qa/hr/loan-list.png');
+  await b.ev(`document.querySelector('[data-adv="${aid}"]').click()`); await sleep(1200);
+  await b.shot('/tmp/qa/hr/loan-detail.png'); console.log(JSON.stringify(b.take()));
+  b.close(); srv.kill(); process.exit(0);
+})();

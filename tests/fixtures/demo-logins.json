@@ -1,0 +1,40 @@
+{
+  "note": "Invented test logins. Every value here is a throwaway fixture used by the test scripts in this repository, and none of them works on a real install: the apps create their own accounts and passwords at first run and write them to data/credentials.txt, which is not committed.",
+  "fixtures": [
+    {
+      "value": "demo-owner-123",
+      "what": "owner password the test sets on its own database",
+      "where": "apps/accounts/tests/branch-sync-test.js"
+    },
+    {
+      "value": "DemoAmin12345",
+      "what": "storekeeper password the test sets",
+      "where": "apps/accounts/tests/e2e-chain-test.js"
+    },
+    {
+      "value": "demo1234",
+      "what": "cost app password the test sets",
+      "where": "apps/accounts/tests/branch-sync-test.js"
+    },
+    {
+      "value": "acc-test-pass-1",
+      "what": "ACC_OWNER_PASSWORD for the spawned ledger server",
+      "where": "apps/accounts/tests/*.test.js"
+    },
+    {
+      "value": "Long-pass-12345",
+      "what": "password the ledger test creates for its users",
+      "where": "apps/accounts/tests/route-matrix.mjs"
+    },
+    {
+      "value": "Iso-pass-12345",
+      "what": "password the branch-isolation test creates",
+      "where": "apps/accounts/tests/branch-isolation.mjs"
+    },
+    {
+      "value": "Fm-pass-12345",
+      "what": "password the ledger test gives its finance user",
+      "where": "apps/accounts/tests/security-settings.test.js"
+    }
+  ]
+}

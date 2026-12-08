@@ -1,0 +1,60 @@
+{
+  "name": "restaurant-ops-accounts",
+  "version": "3.18.2",
+  "private": true,
+  "description": "دفتر نور البحر — تطبيق الحسابات (قيود مزدوجة، مبيعات، مشتريات، مرتبات، تقارير)",
+  "main": "electron/main.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "seed": "node --no-warnings scripts/seed-demo.js",
+    "test": "node --no-warnings --test tests/accounting.test.js tests/security-hardening.test.mjs",
+    "desktop": "electron .",
+    "desktop:build": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "UNLICENSED",
+  "author": "Nour El Bahr",
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "build": {
+    "appId": "com.demo.accounting",
+    "productName": "Nour El Bahr Accounting",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "server.js",
+      "public/**",
+      "security/**",
+      "electron/**",
+      "package.json",
+      "update-config.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.example.invalid/accounting/"
+      }
+    ]
+  }
+}

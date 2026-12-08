@@ -1,0 +1,12 @@
+{
+  "appId": "com.demo.cashier.demo",
+  "appName": "نور البحر كاشير (تجريبي)",
+  "webDir": "dist",
+  "server": {
+    "url": "http://192.168.1.100:4600",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

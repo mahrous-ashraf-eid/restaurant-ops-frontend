@@ -1,0 +1,24 @@
+const { spawn, execSync } = require('child_process'), { launch, sleep } = require('./lib.js');
+(async () => {
+  const env = { ...process.env, PORT: '4704', TAQUUM_DB: '/tmp/qa/hrq.db' }; execSync('rm -f /tmp/qa/hrq.db*');
+  execSync('node --no-warnings scripts/seed.js', { cwd: '/tmp/taq-run', env, stdio: 'ignore' });
+  const srv = spawn('node', ['--no-warnings', 'server.js'], { cwd: '/tmp/taq-run', env, stdio: 'ignore' }); await sleep(3500);
+  const b = await launch(); await b.view(1000, 1100);
+  await b.go('http://127.0.0.1:4704/');
+  await b.ev(`(()=>{const f=document.querySelector('#loginForm');f.username.value='demo-owner';f.password.value='demo-1234';f.requestSubmit()})()`); await sleep(2500);
+  await b.ev(`(()=>{const x=[...document.querySelectorAll('button')].find(e=>/تخط/.test(e.textContent));x&&x.click()})()`); await sleep(500);
+  const emps = JSON.parse(await b.ev(`fetch('/api/employees').then(r=>r.text())`)).employees;
+  const types = JSON.parse(await b.ev(`fetch('/api/requirements/types').then(r=>r.text())`)).types;
+  const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const put = (e, key, body) => b.ev(`fetch('/api/employees/${e.id}/requirements/${types.find(t => t.key === key).id}',{method:'PUT',headers:{'Content-Type':'application/json','X-Requested-With':'taqum'},body:${JSON.stringify(JSON.stringify(body))}}).then(r=>r.status)`);
+  await put(emps[0], 'national_id', { done: true, number: '29001011234567', expiry_date: d(400) });
+  await put(emps[0], 'health_card', { done: true, number: 'H-5521', expiry_date: d(12) });
+  await put(emps[0], 'contract', { done: true });
+  await put(emps[1], 'health_card', { done: true, expiry_date: d(-20) });
+  await b.go('http://127.0.0.1:4704/#/employees/' + emps[0].id); await sleep(2500);
+  await b.ev(`document.getElementById('reqPanel')&&document.getElementById('reqPanel').scrollIntoView()`); await sleep(500);
+  await b.shot('/tmp/qa/hr/req-employee.png');
+  await b.go('http://127.0.0.1:4704/#/requirements'); await sleep(2500);
+  await b.shot('/tmp/qa/hr/req-alerts.png'); console.log(JSON.stringify(b.take()));
+  b.close(); srv.kill(); process.exit(0);
+})();

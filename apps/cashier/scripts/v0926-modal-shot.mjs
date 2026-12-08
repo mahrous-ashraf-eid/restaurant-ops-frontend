@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4600';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const mgr=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'manager', pin:'2222',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();await page.setViewport({width:1200,height:950});
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},mgr);
+await page.reload({waitUntil:'networkidle0'});await sleep(2500);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الإعدادات'))?.click();});await sleep(2500);
+const r=await page.evaluate(()=>{
+  const row=[...document.querySelectorAll('table tr')].find(r=>(r.textContent||'').includes('كاشير (تجريبي)'));
+  if(!row) return 'no row';
+  const tds=[...row.querySelectorAll('td')];
+  const btn=tds[5]?.querySelector('button');
+  if(!btn) return 'no btn, tds='+tds.length;
+  btn.click(); return 'clicked';
+});
+console.log(r);await sleep(1200);
+await page.screenshot({path:'/downloads/v0926-floors-modal.png'});
+await browser.close();

@@ -1,0 +1,14 @@
+{
+ "name": "Nour El Bahr Cashier",
+ "port": 4600,
+ "cmd": [
+  "node",
+  "server/index.js"
+ ],
+ "install": true,
+ "minNode": [
+  22,
+  5
+ ],
+ "env": {}
+}

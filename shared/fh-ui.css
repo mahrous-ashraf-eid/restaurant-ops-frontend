@@ -1,0 +1,250 @@
+/* v2.66: خط Cairo معرّف في CSS كل تطبيق (كل تطبيق بيخدم ملفه من /fonts). */
+/* v2.66: Cairo محلي لكل التطبيقات اللي بتاخد الستايل المشترك. */
+/* مكوّن الشل المشترك — نور البحر: 3 مودات (فاتح/وسط/غامق). الألوان مطابقة لتصميم الهب (v2.62). */
+:root{
+  --bg:#E8EFE9;--card:#fff;--ink:#12231A;--mu:#5E7064;--ln:#DDE6DF;--g:#0E5A3A;--g2:#DCEBE1;
+  --au:#D9A441;--au2:#FBF0D6;--rd:#C2412D;--rd2:#FBE3DD;--wn:#A8730F;--wn2:#FBF0D6;
+  --sb:#fff;--ok:#1F7A4F;--bkb:#12231A;--bkf:#fff;
+}
+[data-mode="medium"]{
+  --bg:#0d1713;--card:#132019;--ink:#e6f0ea;--mu:#8DA297;--ln:#223329;--g:#3DB584;--g2:#1B3328;
+  --au:#E3B25A;--au2:#3A2F16;--rd:#F0715C;--rd2:#3A1D18;--wn:#E3B25A;--wn2:#3A2F16;
+  --sb:#132019;--ok:#52C48F;--bkb:#e6f0ea;--bkf:#0d1713;
+}
+[data-mode="dark"]{
+  --bg:#080607;--card:#15120D;--ink:#f2ead8;--mu:#A39A86;--ln:#2A2418;--g:#3DB584;--g2:#1E2A1F;
+  --au:#E3B25A;--au2:#2A2418;--rd:#F0715C;--rd2:#3A1D18;--wn:#E3B25A;--wn2:#2A2418;
+  --sb:#15120D;--ok:#3DB584;--bkb:#f2ead8;--bkf:#080607;
+}
+.fh-circles{display:flex;align-items:center;gap:8px}
+.fh-circle{width:36px;height:36px;border-radius:var(--fh-r-card);display:grid;place-items:center;cursor:pointer;padding:0;background:var(--card);border:1px solid var(--ln);color:var(--g);flex:none;overflow:hidden}
+.fh-circle:hover{border-color:var(--g)}
+.fh-circle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fh-circle.lang{border:1px solid var(--ln);color:var(--g)} /* v3.37: زر اللغة زي باقي الأيقونات — الحلقة الدهبية بتخليه يبان الإجراء الأساسي */
+.fh-circle.lang svg{width:36px;height:36px;stroke:none;display:block}
+[data-mode="medium"] .fh-circle.mode,[data-mode="dark"] .fh-circle.mode{color:var(--au)}
+.fh-logo{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:var(--fh-r-field)}
+/* قشرة نور البحر المشتركة — منقولة من تصميم الهب (hub.js): سايد بار عائم مدوّر + ركن عائم (إشعارات/لغة/مظهر) + ألوان وكروت الهب.
+   شكل بس: مفيش وظيفة بتتغيّر. التطبيق بيضيف الكلاسات على عناصره الموجودة. */
+:root{--hx-card2:#F3F6F3;--hx-bd:#DDE6DF}
+[data-mode="light"],:root:not([data-mode]){--hx-bg:#E8EFE9;--hx-card:#fff;--hx-card2:#F3F6F3;--hx-ink:#12231A;--hx-mu:#5E7064;--hx-g:#0E5A3A;--hx-g2:#DCEBE1;--hx-au:#D9A441;--hx-rd:#C2412D;--hx-rd2:#FBE3DD;--hx-hero:#0E5A3A;--hx-bd:#DDE6DF;--hx-sh:rgba(18,35,26,.07)}
+[data-mode="medium"]{--hx-bg:#0d1713;--hx-card:#132019;--hx-card2:#192A21;--hx-ink:#e6f0ea;--hx-mu:#8DA297;--hx-g:#3DB584;--hx-g2:#1B3328;--hx-au:#E3B25A;--hx-rd:#F0715C;--hx-rd2:#3A1D18;--hx-hero:#14683f;--hx-bd:#223329;--hx-sh:rgba(18,35,26,.07)}
+[data-mode="dark"]{--hx-bg:#080607;--hx-card:#15120D;--hx-card2:#1D1911;--hx-ink:#f2ead8;--hx-mu:#A39A86;--hx-g:#3DB584;--hx-g2:#1E2A1F;--hx-au:#E3B25A;--hx-rd:#F0715C;--hx-rd2:#3A1D18;--hx-hero:#0F6A45;--hx-bd:#2A2418;--hx-sh:rgba(18,35,26,.07)}
+.hx-side{position:fixed;inset-inline-start:16px;top:16px;bottom:16px;width:124px;background:var(--hx-card);border:1px solid var(--hx-bd);border-radius:var(--fh-r-card);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;box-shadow:var(--fh-shadow);z-index:30;color:var(--hx-ink);font-family:'Cairo',-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.hx-brand{padding:2px 0 8px;flex:none}
+.hx-brand img{width:52px;height:52px;border-radius:var(--fh-r-card);display:block;object-fit:contain}
+.hx-nav{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.hx-nav::-webkit-scrollbar{display:none}
+.hx-item{width:74px;min-height:62px;height:62px;flex:none;border-radius:var(--fh-r-card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--hx-mu);background:none;border:0;padding:0;text-decoration:none;font:700 13px/1 'Cairo',sans-serif;cursor:pointer;position:relative;opacity:1;text-align:center}
+.hx-item[hidden]{display:none}
+.hx-item span{font-size:var(--fh-fs-13);font-weight:700;line-height:1.1;max-width:92px;text-align:center;white-space:normal}
+.hx-item:hover{background:var(--hx-g2);color:var(--hx-ink)}
+.hx-item.on,.hx-item[aria-current="page"]{background:var(--hx-g2);color:var(--hx-g);outline:2px solid var(--fh-brand);outline-offset:-2px}
+.hx-item .ic,.hx-item .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:0}
+.hx-rail{width:94px;min-height:52px;flex:none;border:1px solid var(--hx-bd);border-radius:var(--fh-r-card);background:transparent;color:var(--hx-mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-family:inherit;padding:6px 2px;text-decoration:none}
+.hx-rail span{font-size:var(--fh-fs-13);font-weight:600;line-height:1}
+.hx-rail:hover{background:var(--hx-card2);color:var(--hx-ink)}
+.hx-rail .ic,.hx-rail .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hx-nav .nb,.hx-badge{position:absolute;top:4px;inset-inline-start:6px;min-width:20px;height:20px;border-radius:var(--fh-r-card);background:var(--hx-card2);color:var(--hx-ink);border:1px solid var(--hx-bd);font-size:var(--fh-fs-13);font-weight:700;display:grid;place-items:center;padding:0 5px}
+.hx-main{margin-inline-start:156px;margin-inline-end:16px}
+/* الركن العائم: إشعارات + لغة + مظهر */
+.fh-corner{position:fixed;top:18px;left:18px;right:auto;z-index:40;display:flex;align-items:center;gap:8px;direction:rtl}
+.fh-corner .fh-circle{width:36px;height:36px;border-radius:var(--fh-r-card);display:grid;place-items:center;cursor:pointer;padding:0;background:var(--hx-card);border:1px solid var(--hx-bd);color:var(--hx-g);flex:none;position:relative;overflow:visible}
+.fh-corner .fh-circle:hover{border-color:var(--hx-g)}
+.fh-corner .fh-circle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fh-corner .fh-circle.lang{border:2px solid var(--hx-au);color:var(--hx-g);overflow:hidden}
+.fh-corner .fh-circle.lang svg{width:36px;height:36px;stroke:none;display:block}
+[data-mode="medium"] .fh-corner .fh-circle.mode,[data-mode="dark"] .fh-corner .fh-circle.mode{color:var(--hx-au)}
+.fh-corner .bell-n{position:absolute;top:-8px;inset-inline-start:-8px;min-width:17px;height:17px;border-radius:var(--fh-r-card);background:var(--hx-rd);color:#fff;font-size:var(--fh-fs-11);display:grid;place-items:center;padding:0 4px}
+.fh-corner .bell-n[hidden]{display:none}
+.fh-bellpop{position:fixed;top:64px;left:18px;min-width:290px;max-width:340px;background:var(--hx-card);color:var(--hx-ink);border:1px solid var(--hx-bd);border-radius:var(--fh-r-card);padding:8px;box-shadow:var(--fh-shadow);z-index:45;display:none;direction:rtl;font-family:'Cairo',Tahoma,Arial,sans-serif}
+.fh-bellpop.open{display:block}
+.fh-bellpop h4{margin:0;font-weight:800;font-size:var(--fh-fs-13);color:var(--hx-mu);padding:6px 8px}
+.fh-bellpop a,.fh-bellpop div.it{display:block;padding:9px 10px;border-radius:var(--fh-r-btn);color:var(--hx-ink);text-decoration:none;font-size:var(--fh-fs-15)}
+.fh-bellpop a:hover{background:var(--hx-g2)}
+@media (max-width:860px){
+  .hx-side{inset-inline:8px;top:auto;bottom:0;width:auto;height:76px;flex-direction:row;padding:6px 10px;border-radius:var(--fh-r-field);overflow-x:auto}
+  .hx-brand,.hx-rail{display:none}
+  .hx-nav{flex-direction:row;overflow-x:auto;overflow-y:hidden;justify-content:flex-start}
+  .hx-item{width:70px;min-height:56px;height:56px;border-radius:var(--fh-r-card)}
+  .hx-item span{font-size:var(--fh-fs-11)}
+  .hx-main{margin-inline-start:12px;margin-inline-end:12px;padding-bottom:100px}
+}
+@media print{.hx-side,.fh-corner,.fh-bellpop{display:none!important}.hx-main{margin:0}}
+
+/* v2.58: عناصر النظام (مربعات الاختيار، القوائم، أشرطة التمرير) تتبع الوضع الليلي بدل ما تفضل بيضة */
+html[data-mode="dark"], html[data-theme="dark"], html.dark { color-scheme: dark; }
+html[data-mode="light"], html[data-theme="light"] { color-scheme: light; }
+html[data-mode="dark"] input[type="checkbox"], html[data-theme="dark"] input[type="checkbox"], html.dark input[type="checkbox"],
+html[data-mode="dark"] input[type="radio"], html[data-theme="dark"] input[type="radio"], html.dark input[type="radio"] {
+  background: #1b201d; border: 1.5px solid #4a5c51; border-radius: var(--fh-r-btn);
+}
+
+/* v2.58: شريحة الفرع في الترويسة */
+.fh-brchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--fh-r-card);
+  background: rgba(23, 99, 57, .10); color: #176339; font-size: var(--fh-fs-13); font-weight: 700;
+  white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.fh-brchip svg { flex: 0 0 auto; opacity: .9; }
+html[data-mode="dark"] .fh-brchip, html[data-theme="dark"] .fh-brchip, html.dark .fh-brchip { background: #1f3a2c; color: #d9f2e3; }
+html[data-mode="medium"] .fh-brchip { background: #e8efe9; color: #176339; }
+/* v2.69: شريحة الفرع بتظهر على الموبايل (العميل عايز يعرف هو في أنهي فرع) */
+@media (max-width: 640px) { .fh-brchip { font-size: var(--fh-fs-11); padding: 3px 8px; max-width: 96px; } }
+
+/* v2.60: فيه تطبيقات بتعلّم الوضع الليلي بـ data-theme مش data-mode — من غير السطور دي الأيقونات
+   في الهيدر بتبقى غامقة على خلفية غامقة. نفس ألوان الوضع الليلي/المتوسط هنا للاتنين. */
+html[data-theme="dark"]:not([data-mode="light"]){--bg:#080607;--card:#15120D;--ink:#f2ead8;--mu:#A39A86;--ln:#2A2418;--g:#3DB584;--g2:#1E2A1F;
+  --au:#E3B25A;--au2:#2A2418;--rd:#F0715C;--rd2:#3A1D18;--wn:#E3B25A;--wn2:#2A2418;--sb:#15120D;--ok:#3DB584;
+  --bkb:#f2ead8;--bkf:#080607;--hx-bg:#080607;--hx-card:#15120D;--hx-card2:#1D1911;--hx-ink:#f2ead8;--hx-mu:#A39A86;
+  --hx-g:#3DB584;--hx-g2:#1E2A1F;--hx-au:#E3B25A;--hx-rd:#F0715C;--hx-rd2:#3A1D18;--hx-hero:#0F6A45;--hx-bd:#2A2418}
+html[data-theme="medium"]:not([data-mode="light"]){--bg:#0d1713;--card:#132019;--ink:#e6f0ea;--mu:#8DA297;--ln:#223329;--g:#3DB584;--g2:#1B3328;
+  --au:#E3B25A;--au2:#3A2F16;--rd:#F0715C;--rd2:#3A1D18;--wn:#E3B25A;--wn2:#3A2F16;--sb:#132019;--ok:#52C48F;
+  --bkb:#e6f0ea;--bkf:#0d1713;--hx-bg:#0d1713;--hx-card:#132019;--hx-card2:#192A21;--hx-ink:#e6f0ea;--hx-mu:#8DA297;
+  --hx-g:#3DB584;--hx-g2:#1B3328;--hx-au:#E3B25A;--hx-rd:#F0715C;--hx-rd2:#3A1D18;--hx-hero:#14683f;--hx-bd:#223329}
+/* أيقونات الهيدر: لون واضح في الوضع الغامق في كل الحالات (data-mode أو data-theme) */
+html[data-mode="dark"] .fh-circle, html[data-mode="medium"] .fh-circle,
+html[data-theme="dark"]:not([data-mode="light"]) .fh-circle, html[data-theme="medium"]:not([data-mode="light"]) .fh-circle { color: var(--hx-g); }
+html[data-mode="dark"] .fh-circle.mode, html[data-mode="medium"] .fh-circle.mode,
+html[data-theme="dark"]:not([data-mode="light"]) .fh-circle.mode, html[data-theme="medium"]:not([data-mode="light"]) .fh-circle.mode { color: var(--hx-au); }
+html[data-mode="dark"] .fh-corner svg, html[data-mode="medium"] .fh-corner svg,
+html[data-theme="dark"]:not([data-mode="light"]) .fh-corner svg, html[data-theme="medium"]:not([data-mode="light"]) .fh-corner svg { stroke: currentColor; }
+html[data-mode="dark"] .top-tools .icon-btn, html[data-theme="dark"]:not([data-mode="light"]) .top-tools .icon-btn,
+html[data-mode="dark"] .top-tools button, html[data-theme="dark"]:not([data-mode="light"]) .top-tools button { color: #e6f0ea; }
+html[data-mode="dark"] .top-tools .fh-circle.lang, html[data-theme="dark"]:not([data-mode="light"]) .top-tools .fh-circle.lang { color: var(--au); }
+
+/* v2.62: لما أقسام السايد بار تزيد عن 9، آخر قسم (الإعدادات) كان بيتقص تحت الشاشة
+   ومش بيبان إن فيه سكرول. بنقصّ ارتفاع العنصر شوية في الحالة دي عشان الكل يبان،
+   وبنظهر سكرول رفيع لو الشاشة أقصر من كده. */
+.hx-nav{scrollbar-width:thin}
+.hx-nav::-webkit-scrollbar{display:block;width:4px}
+.hx-nav::-webkit-scrollbar-thumb{background:var(--hx-bd);border-radius:var(--fh-r-btn)}
+.hx-nav:has(.hx-item:nth-child(10)){gap:4px}
+.hx-nav:has(.hx-item:nth-child(10)) .hx-item{height:54px;min-height:54px;border-radius:var(--fh-r-card);gap:2px}
+.hx-nav:has(.hx-item:nth-child(10)) .hx-item span{font-size:var(--fh-fs-11);line-height:1.05}
+.hx-nav:has(.hx-item:nth-child(10)) .hx-item .ic,.hx-nav:has(.hx-item:nth-child(10)) .hx-item .i{width:21px;height:21px}
+
+/* v2.68: صندوق الأدوات العايم (الوضع/اللغة/شريحة الفرع) كان بيركب فوق لوجو السايدبار في التطبيقات
+   اللي السايدبار بتاعها ضيق — بنبعده بره مساحة السايدبار (112 بكسل) */
+@media (min-width: 641px) {
+  body:has(.hx-side) .fh-corner,
+  body:has(.w2-side) .fh-corner,
+  body:has(.sidebar) .fh-corner,
+  body:has(.side) .fh-corner { left: 18px; right: auto; inset-inline-start: auto; }
+}
+
+/* v2.70: مبدّل اللغة دايرة بنفس مقاس أيقونات الهيدر، بتعرض اللغة الحالية بس (AR / EN) */
+.fh-circle.lang, .fh-corner .fh-circle.lang { width: 36px; height: 36px; min-width: 0; padding: 0; border-radius: var(--fh-r-card);
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--fh-fs-11); font-weight: 800;
+  letter-spacing: .3px; line-height: 1; overflow: hidden; white-space: nowrap; }
+
+/* v3.31: ترتيب أيقونات الترويسة واحد في كل التطبيقات (من اليمين): المساعد، الإشعارات، اللغة، الفرع، المظهر */
+.fh-corner > .fh-brchip, .w2-acts > .fh-brchip{order:0}
+.fh-corner > #bellBtn, .w2-acts > .w2-bell{order:1}
+.fh-corner > [data-fh-mode], .w2-acts > [data-fh-mode]{order:2}
+.fh-corner > [data-fh-lang], .w2-acts > [data-fh-lang]{order:3}
+.fh-corner > #aiCorner, .w2-acts > .ai{order:4}
+
+/* v3.31b: عناصر المخزن الزيادة بعد المظهر */
+.w2-acts > .w2-sel-branch{order:0}
+.w2-acts > .w2-icbtn, .w2-acts > .w2-kebab{order:5}
+
+/* v3.31c: اتجاه ثابت لمجموعة أيقونات الترويسة عشان الترتيب يبقى واحد في كل التطبيقات */
+.fh-corner, .w2-acts{direction:rtl}
+
+/* v3.35: المساعد عائم في كل التطبيقات — مش جزء من مجموعة الترويسة */
+.fh-corner > #aiCorner, .w2-acts > .ai{display:none!important}
+
+.fh-corner-inline{direction:rtl}
+/* === HEADER-ORDER:BEGIN === */
+/* header order — مولّد من shared/header-spec.json بواسطة scripts/header-spec-css.mjs؛ ممنوع التعديل اليدوي */
+.fh-corner > #bellBtn, .fh-corner > .w2-bell, .fh-corner > .bell-btn, .fh-corner > .tt-btn.bell-btn, .fh-corner-inline > #bellBtn, .fh-corner-inline > .w2-bell, .fh-corner-inline > .bell-btn, .fh-corner-inline > .tt-btn.bell-btn, .fh-corner-c > #bellBtn, .fh-corner-c > .w2-bell, .fh-corner-c > .bell-btn, .fh-corner-c > .tt-btn.bell-btn, .w2-acts > #bellBtn, .w2-acts > .w2-bell, .w2-acts > .bell-btn, .w2-acts > .tt-btn.bell-btn, #fhCorner > #bellBtn, #fhCorner > .w2-bell, #fhCorner > .bell-btn, #fhCorner > .tt-btn.bell-btn{order:0}
+.fh-corner > .fh-brchip, .fh-corner > .fh-br, .fh-corner > .w2-sel-branch, .fh-corner > .top-branch, .fh-corner-inline > .fh-brchip, .fh-corner-inline > .fh-br, .fh-corner-inline > .w2-sel-branch, .fh-corner-inline > .top-branch, .fh-corner-c > .fh-brchip, .fh-corner-c > .fh-br, .fh-corner-c > .w2-sel-branch, .fh-corner-c > .top-branch, .w2-acts > .fh-brchip, .w2-acts > .fh-br, .w2-acts > .w2-sel-branch, .w2-acts > .top-branch, #fhCorner > .fh-brchip, #fhCorner > .fh-br, #fhCorner > .w2-sel-branch, #fhCorner > .top-branch{order:1}
+.fh-corner > [data-fh-assist], .fh-corner > .fh-assist, .fh-corner-inline > [data-fh-assist], .fh-corner-inline > .fh-assist, .fh-corner-c > [data-fh-assist], .fh-corner-c > .fh-assist, .w2-acts > [data-fh-assist], .w2-acts > .fh-assist, #fhCorner > [data-fh-assist], #fhCorner > .fh-assist{order:2}
+.fh-corner > [data-fh-mode], .fh-corner > .theme-toggle, .fh-corner-inline > [data-fh-mode], .fh-corner-inline > .theme-toggle, .fh-corner-c > [data-fh-mode], .fh-corner-c > .theme-toggle, .w2-acts > [data-fh-mode], .w2-acts > .theme-toggle, #fhCorner > [data-fh-mode], #fhCorner > .theme-toggle{order:3}
+.fh-corner > [data-fh-lang], .fh-corner > .flag-btn, .fh-corner-inline > [data-fh-lang], .fh-corner-inline > .flag-btn, .fh-corner-c > [data-fh-lang], .fh-corner-c > .flag-btn, .w2-acts > [data-fh-lang], .w2-acts > .flag-btn, #fhCorner > [data-fh-lang], #fhCorner > .flag-btn{order:4}
+/* === HEADER-ORDER:END === */
+
+/* v3.41: المساعد الذكي جوه الكورنر — الزرار العايم بيتشال من كل التطبيقات (زرار واحد للحاجة الواحدة) */
+.fh-corner-inline>.fh-assist,.fh-corner>.fh-assist,.fh-corner-c>.fh-assist,#fhCorner>.fh-assist,.w2-acts>.fh-assist{display:inline-grid;place-items:center}
+.fh-assist svg{width:19px;height:19px}
+
+/* v3.48: شريط إجراء موحّد — الشريط ده إجراء مش حالة: أيقونة + نص + زرار تنفيذ واحد بشكل واحد في كل التطبيقات */
+.fh-action-strip{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--fh-r-card);background:#FFF7F5;border:1px solid #F1C7C2;margin-bottom:14px}
+.fh-action-strip .fh-as-ic{flex:0 0 auto;width:34px;height:34px;border-radius:var(--fh-r-btn);background:#FDEAE7;color:#B3261E;display:flex;align-items:center;justify-content:center}
+.fh-action-strip .fh-as-tx{flex:1;min-width:0;font-size:var(--fh-fs-15);line-height:1.55;color:#3b2a28}
+.fh-action-strip .fh-as-tx b{font-weight:700;color:#8f1f16}
+.fh-action-strip .btn{flex:0 0 auto;height:36px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+
+/* v3.49: ترويسة موحّدة في السبعة — دوائر 40px بيضا بدون أي حلقة دهبية، وشرائح الفرع بنفس المقاس */
+.fh-corner .fh-circle,.fh-corner-inline .fh-circle,#fhCorner .fh-circle,.w2-acts .fh-circle{width:40px!important;height:40px!important;min-width:40px;background:#fff!important;border:1px solid var(--hx-bd,#dde6df)!important;box-shadow:none!important;outline:none!important;color:var(--hx-g,#0e5a3a)!important}
+.fh-corner .fh-circle.lang,.w2-acts .fh-circle.lang{border:1px solid var(--hx-bd,#dde6df)!important}
+.fh-corner .fh-circle.lang svg,.w2-acts .fh-circle.lang svg{width:22px!important;height:22px!important;stroke:currentColor!important}
+[data-mode="dark"] .fh-corner .fh-circle.mode,[data-theme="dark"] .fh-corner .fh-circle.mode{color:var(--hx-g,#0e5a3a)!important}
+.fh-brchip,.fh-br,.w2-sel-branch,.top-branch,.fh-brwrap>button{background:#fff!important;border:1px solid var(--hx-bd,#dde6df)!important;border-radius:var(--fh-r-card)!important;height:40px!important;min-height:40px!important;box-shadow:none!important}
+/* سطر «<التطبيق> — <الاسم>»: مكوّن واحد، على نفس محور الدوائر (±1px) */
+#app-user-line{position:fixed;top:33px;right:150px;z-index:60;flex:0 0 auto;align-self:flex-start;height:auto;box-sizing:border-box;padding-inline-end:16px;font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:var(--fh-fs-20);font-weight:700;line-height:1.3;color:var(--hx-ink,#16281f);text-align:right;direction:rtl;margin:0 0 6px}
+#app-user-line b{font-weight:700}
+@media (max-width:860px){#app-user-line{font-size:var(--fh-fs-20)}}
+
+/* v3.52: المخزن — الهيدر عنده سطر فرعي فوق بعضه مع سطر الاسم، فالسطر بيقعد ثابت يمين فوق والهيدر بيوسّع من فوق */
+
+/* v3.53: شريط البيانات التجريبية — شكل واحد كامل العرض في السبعة، وبيظهر بس لما الأرقام المعروضة فيها مزروع */
+.fh-demo-bar{display:block;width:100%;background:#F6E7B4;color:#5a4300;text-align:center;font-size:var(--fh-fs-13);font-weight:600;padding:6px 10px;border-bottom:1px solid #e3d08f;box-sizing:border-box}
+@media print{.fh-demo-bar{display:none!important}}
+
+/* v3.54: كبسولة أدوات الترويسة — نفس قيم التكاليف: خلفية --hx-card2، radius 999px، حشو 5px 7px، ظل 0 2px 12px rgba(0,0,0,.10)، فراغ 8px */
+.fh-corner,.fh-corner-inline,.w2-acts,.top-tools,.fh-circles,.hdr-tools,.tt-wrap{background:var(--hx-card2,#eef3ef)!important;border-radius:var(--fh-r-card)!important;padding:5px 7px!important;box-shadow:var(--fh-shadow)!important;gap:8px!important;align-items:center!important;display:flex!important;width:auto!important;border:0!important}
+.fh-corner .fh-circle,.fh-corner-inline .fh-circle,.w2-acts .fh-circle,.top-tools .fh-circle{border:1px solid var(--hx-bd,#dde6df)!important}
+@media print{.fh-corner,.w2-acts,.top-tools,.fh-circles,.hdr-tools{display:none!important}}
+
+/* v3.55: مسافة واحدة للترويسة — اللوجو والاسم والكبسولة على سطر واحد (top = 33px) */
+.fh-corner,.w2-acts,.fh-circles,.hdr-tools{top:33px!important}
+
+/* v3.56: شيب الهوية — مكوّن مستقل بقيم من توكنز، تبديل شكله تغيير قيم مش إعادة بناء */
+:root{--fh-chip-h:40px;--fh-chip-bg:#ffffff;--fh-chip-bd:#dde6df;--fh-chip-r:var(--fh-r-card);--fh-chip-fs:var(--fh-fs-13);--fh-chip-fw:600;--fh-chip-fg:#0b5c3f;--fh-chip-px:16px;--fh-chip-gap:8px}
+#app-user-line,.app-user-line,#who{display:inline-flex!important;align-items:center;height:var(--fh-chip-h);min-height:var(--fh-chip-h);background:var(--fh-chip-bg);border:1px solid var(--fh-chip-bd);border-radius:var(--fh-chip-r);padding:0 var(--fh-chip-px)!important;font-size:var(--fh-chip-fs)!important;font-weight:var(--fh-chip-fw)!important;color:var(--fh-chip-fg)!important;line-height:1;white-space:nowrap;box-sizing:border-box;font-family:'Cairo',Tahoma,Arial,sans-serif;box-shadow:none}
+html[data-fh-app="hub"] #who{margin:0}
+/* v3.60: الكاشير الشيب بتاعه جوّا هيدر متحوّل (transform)، فالـfixed بيتحسب بالنسبة للأب — بنستخدم إزاحة نسبية بنفس القيمة */
+html[data-fh-app="cashier"] #app-user-line{position:relative!important;top:0!important;right:auto!important;margin:33px 0 8px auto!important}
+
+/* v3.62: شيب الهوية — نمط «كبسولة واحدة مقسومة» بقيم توكنز (تبديل الشكل = تغيير قيم) */
+:root{--fh-chip-h:40px;--fh-chip-r:var(--fh-r-card);--fh-chip-pad:6px;--fh-chip-bg:#ffffff;--fh-chip-bd:#dde6df;--fh-id-ic:28px;--fh-id-ic-r:var(--fh-r-btn);--fh-id-ic-bg:#e6f0e9;--fh-id-div-h:20px;--fh-id-gap:4px;--fh-id-app-fs:var(--fh-fs-13);--fh-id-app-fw:800;--fh-id-user-fs:var(--fh-fs-13);--fh-id-user-fw:700;--fh-id-user-fg:#5E7064;--fh-id-fg:#0b5c3f}
+#app-user-line,.fh-identity-chip{display:inline-flex!important;align-items:center!important;gap:8px!important;height:var(--fh-chip-h)!important;min-height:var(--fh-chip-h);background:var(--fh-chip-bg)!important;border:1px solid var(--fh-chip-bd)!important;border-radius:var(--fh-chip-r)!important;padding:0 var(--fh-chip-pad)!important;box-sizing:border-box;white-space:nowrap;font-family:'Cairo',Tahoma,Arial,sans-serif!important;color:var(--fh-id-fg)!important}
+#app-user-line .fh-id-ic{width:var(--fh-id-ic);height:var(--fh-id-ic);border-radius:var(--fh-id-ic-r);background:var(--fh-id-ic-bg);color:var(--fh-id-fg);display:grid;place-items:center;flex:none}
+#app-user-line .fh-id-app{font-size:var(--fh-id-app-fs);font-weight:var(--fh-id-app-fw);color:var(--fh-id-fg);line-height:1}
+#app-user-line .fh-id-div{width:1px;height:var(--fh-id-div-h);background:var(--fh-chip-bd);margin:0 var(--fh-id-gap);flex:none}
+#app-user-line .fh-id-user{font-size:var(--fh-id-user-fs);font-weight:var(--fh-id-user-fw);color:var(--fh-id-user-fg);line-height:1}
+#app-user-line .fh-id-arrow{font-size:var(--fh-fs-13);color:var(--fh-id-user-fg);line-height:1}
+
+/* v3.65: عنوان الهب الفرعي في سطر لوحده تحت الشيب (مش ملزوق جنبه) */
+html[data-fh-app="hub"] #sub{display:block;margin-top:4px}
+
+/* v3.70: الهب بيستخدم #who — كان الفاصل بيطلع عرضه 0 لأن القواعد كانت على #app-user-line بس */
+html[data-fh-app="hub"] #who{gap:8px!important}
+#who .fh-id-ic{width:var(--fh-id-ic);height:var(--fh-id-ic);border-radius:var(--fh-id-ic-r);background:var(--fh-id-ic-bg);color:var(--fh-id-fg);display:grid;place-items:center;flex:none}
+#who .fh-id-app{font-size:var(--fh-id-app-fs);font-weight:var(--fh-id-app-fw);color:var(--fh-id-fg);line-height:1}
+#who .fh-id-div{width:1px;height:var(--fh-id-div-h);background:var(--fh-chip-bd);margin:0 var(--fh-id-gap);flex:none}
+#who .fh-id-user{font-size:var(--fh-id-user-fs);font-weight:var(--fh-id-user-fw);color:var(--fh-id-user-fg);line-height:1}
+#who .fh-id-arrow{font-size:var(--fh-fs-13);color:var(--fh-id-user-fg);line-height:1}
+
+/* v3.71: تاريخ كارت «دفتر اليوم» في الحسابات كان ملزوق في أقصى شمال الصف — بقى جنب العنوان يمين */
+html[data-fh-app="accounts"] section.view > .card-head{justify-content:flex-start!important;gap:12px!important}
+
+/* v3.72: عنوان الشريط العلوي في المخزن كان راكب تحت الشيب — بنزقه شمال الشيب (بدون إخفاء) */
+html[data-fh-app="warehouse"] header.w2-top > h1{display:none!important}
+
+/* v3.74: الهب كان دوايره عريانة من غير الكبسولة — نفس قيم كاشير/تكاليف/مخزن */
+.fh-corner-inline{padding:5px 7px!important;border-radius:var(--fh-r-card)!important}
+/* v3.75: عنوان صفحة المخزن كان داخل تحت الشيب — مسافة علوية تخلّيه يبدأ بعد الشيب */
+html[data-fh-app="warehouse"] .w2-page{padding-top:30px!important}
+
+/* v3.77: عنصرين كانوا داخلين في الكبسولة — زرار «طباعة الصفحة» في التكاليف، وتلميح «/» في طاقم */
+html[data-fh-app="cost"] .pbtn{left:18px!important;top:89px!important}
+html[data-fh-app="taqum"] .kbd-hint{transform:none!important}
+
+/* v3.93: مساحة لمس فعلية 44px من غير ما الشكل يتغيّر — امتداد شفاف حوالين العنصر */
+.fh-circle, .fh-corner > button, button.sw, a.skip, .btn-sm, .btn.sm, .chip, .tag-btn, .w2-icbtn { position: relative; }
+.fh-circle::after, .fh-corner > button::after, button.sw::after, a.skip::after, .btn-sm::after, .btn.sm::after, .chip::after, .tag-btn::after, .w2-icbtn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100%, 44px); height: max(100%, 44px);
+  background: transparent;
+}

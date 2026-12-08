@@ -1,0 +1,19 @@
+/* assistant: Nour El Bahr brand (deep green #0f4a32, gold #e8b429, cream) */
+html{--as-fab1:#136B47;--as-fab2:#0A3624;--as-fabfg:#f6dc86;--as-ring:#e8b429;--as-win:#ffffff;--as-bd:#cfe0d1;--as-h1:#136B47;--as-h2:#0A3624;--as-hfg:#f6dc86;--as-hsub:#e6f3e8;--as-bot:#ffffff;--as-botfg:#14261c;--as-botbd:#e8b429;--as-me1:#136B47;--as-me2:#0f5a3b;--as-mefg:#fff;--as-in:#f7f4ea;--as-infg:#14261c;--as-inbd:#9db8a4;--as-send1:#e8b429;--as-send2:#F2C84C;--as-sendfg:#1a1405;--as-chip:transparent;--as-chipfg:#0f4a32;--as-chipbd:#e8b429}
+html[data-theme=dark]{--as-win:#16120b;--as-bd:#4a3d1c;--as-bot:#201a0f;--as-botfg:#f4ecd6;--as-me1:#136B47;--as-me2:#0f5a3b;--as-mefg:#fff;--as-in:#0e0b07;--as-infg:#f4ecd6;--as-inbd:#6b5a2a;--as-chip:transparent;--as-chipfg:#f6dc86;--as-chipbd:#e8b429}
+#asb{position:fixed;bottom:16px;inset-inline-end:16px;width:56px;height:56px;border-radius:50%;border:2px solid var(--as-ring);background:linear-gradient(145deg,var(--as-fab1),var(--as-fab2));color:var(--as-fabfg);font-size:24px;cursor:pointer;z-index:50;box-shadow:0 6px 18px #0005}
+#asb:active{transform:scale(.96)}
+#asbox{display:none;position:fixed;bottom:82px;inset-inline-end:16px;width:min(380px,calc(100vw - 28px));height:min(460px,calc(100vh - 110px));background:var(--as-win);border:1px solid var(--as-bd);border-radius:18px;box-shadow:0 14px 40px #0006;flex-direction:column;z-index:50;overflow:hidden;color:var(--as-botfg)}
+#asbox .ah{padding:12px 14px;background:linear-gradient(120deg,var(--as-h1),var(--as-h2));color:var(--as-hfg);display:flex;align-items:center;gap:10px;border-bottom:3px solid #e8b429}
+#asbox .ah img{height:34px;width:34px;border-radius:8px;background:#fff2}
+#asbox .ah b{display:block;font-size:15px}#asbox .ah small{display:block;color:var(--as-hsub);font-size:11.5px;margin-top:2px}
+#asbox .al{flex:1;overflow:auto;padding:12px;background:var(--as-win)}
+#asbox .am{margin:7px 0;padding:9px 12px;border-radius:14px;max-width:88%;line-height:1.55;font-size:14px;word-break:break-word}
+#asbox .am.bot{background:var(--as-bot);color:var(--as-botfg);border:1px solid var(--as-bd);border-inline-start:3px solid var(--as-botbd);border-start-start-radius:4px}
+#asbox .am.me{background:linear-gradient(135deg,var(--as-me1),var(--as-me2));color:var(--as-mefg);margin-inline-start:auto;border-start-end-radius:4px}
+#asbox .ac{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px;background:var(--as-win)}
+#asbox .ac button{background:var(--as-chip);color:var(--as-chipfg);border:1px solid var(--as-chipbd);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+#asbox .af{padding:10px;display:flex;gap:8px;background:var(--as-win);border-top:1px solid var(--as-bd)}
+#asbox .af input{margin:0;flex:1;background:var(--as-in);color:var(--as-infg);border:1.5px solid var(--as-inbd);border-radius:12px;padding:10px 12px}
+#asbox .af input::placeholder{color:var(--as-infg);opacity:.55}#asbox .af input:focus{outline:none;border-color:#e8b429;box-shadow:0 0 0 3px #e8b42944}
+#asbox .af button{background:linear-gradient(135deg,var(--as-send1),var(--as-send2));color:var(--as-sendfg);border:0;border-radius:12px;padding:0 16px;font:inherit;font-weight:bold;cursor:pointer}

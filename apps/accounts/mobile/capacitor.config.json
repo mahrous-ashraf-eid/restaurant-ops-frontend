@@ -1,0 +1,16 @@
+{
+  "appId": "com.demo.accounts",
+  "appName": "دفتر نور البحر",
+  "webDir": "../public",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#F3EEE2"
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}

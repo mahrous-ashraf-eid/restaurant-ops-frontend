@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4601';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const login=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'manager', pin:'2222',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();await page.setViewport({width:760,height:1150});
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},login);
+await page.reload({waitUntil:'networkidle0'});await sleep(2500);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الإعدادات'))?.click();});await sleep(2500);
+await page.evaluate(()=>{[...document.querySelectorAll('h2,h3')].find(h=>(h.textContent||'').includes('الكباتن'))?.scrollIntoView({block:'start'});});await sleep(600);
+await page.screenshot({path:'/downloads/v0919-settings-captains.png'});
+await page.evaluate(()=>{[...document.querySelectorAll('h2,h3')].find(h=>(h.textContent||'').includes('فئات التسويات'))?.scrollIntoView({block:'start'});});await sleep(600);
+await page.screenshot({path:'/downloads/v0919-settings-methods.png'});
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الورديات'))?.click();});await sleep(2500);
+await page.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('عرض'))?.click();});await sleep(1800);
+await page.evaluate(()=>{[...document.querySelectorAll('h2,h3')].find(h=>(h.textContent||'').includes('مبيعات الكباتن'))?.scrollIntoView({block:'center'});});await sleep(600);
+await page.screenshot({path:'/downloads/v0919-zreport.png'});
+await browser.close();console.log('done');

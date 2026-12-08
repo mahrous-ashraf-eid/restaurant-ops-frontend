@@ -1,0 +1,33 @@
+{
+  "_note": "قدرات كل تطبيق في السويت. مصدر واحد بيقرأه shared/fh-ui.js و scripts/check-header-order.cjs. capability=false معناها العنصر موجود في المواصفة بس مش بيترسم في التطبيق ده.",
+  "apps": {
+    "hub": {
+      "assistant": true,
+      "assistant_reason": "عنده مساعد في hub/assistant.js"
+    },
+    "cashier": {
+      "assistant": true,
+      "assistant_reason": "Assistant.jsx + زرار الترويسة (بيترسم لما featOn('assistant'))"
+    },
+    "warehouse": {
+      "assistant": true,
+      "assistant_reason": "assistantUI() + #asb (كان عايم، بقى في الترويسة)"
+    },
+    "cost": {
+      "assistant": true,
+      "assistant_reason": "عنده لوحة مساعد #aiP"
+    },
+    "accounts": {
+      "assistant": true,
+      "assistant_reason": "FHAssist() + #fha-b (كان عايم، بقى في الترويسة)"
+    },
+    "owner": {
+      "assistant": true,
+      "assistant_reason": "شيت #asst-sheet + window.FHAI"
+    },
+    "taqum": {
+      "assistant": true,
+      "assistant_reason": "لوحة المساعد #aiFab"
+    }
+  }
+}

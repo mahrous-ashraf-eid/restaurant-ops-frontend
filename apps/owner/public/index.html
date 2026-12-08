@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نور البحر - لوحة المالك</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="/shared/fh-ui.css?v=27">
+<link rel="stylesheet" href="styles.css?v=27">
+<script src="icons.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.png">
+<meta name="theme-color" content="#080607">
+<script id="fh-sso-boot" src="fh-sso-boot.js"></script>
+  <link rel="stylesheet" href="/fh-tokens.css">
+</head>
+<body>
+<aside id="sidebar" class="hx-side">
+  <div class="brand hx-brand">
+    <img src="logo.png" alt="نور البحر">
+    <div>
+      <div class="brand-name" data-i18n="brand.name">نور البحر</div>
+      <div class="brand-sub" data-i18n="brand.sub">لوحة تحكم المالك</div>
+    </div>
+  </div>
+  <nav class="hx-nav">
+    <button class="hx-item nav-btn nav-ai" id="ai-nav-btn" data-icon="message-circle" hidden>المساعد الذكي</button>
+    <button class="hx-item nav-btn active" data-tab="overview" data-icon="layout-dashboard" data-i18n="nav.overview">نظرة عامة</button>
+    <button class="hx-item nav-btn" data-tab="finance" data-icon="wallet" data-i18n="nav.finance">الحسابات والمالية</button>
+    <button class="hx-item nav-btn" data-tab="costs" data-icon="scale" data-i18n="nav.costs">مراقبة التكاليف</button>
+    <button class="hx-item nav-btn" data-tab="analytics" data-icon="chart-bar" data-i18n="nav.analytics">التحليلات</button>
+    <button class="hx-item nav-btn" data-tab="compare" data-icon="chart-bar" data-i18n="nav.compare">مقارنة الفروع</button>
+    <button class="hx-item nav-btn" data-tab="orders" data-icon="shopping-bag" data-i18n="nav.orders">الطلبات والتوصيل</button>
+    <button class="hx-item nav-btn" data-tab="customers" data-icon="users" data-i18n="nav.customers">العملاء والموردون</button>
+    <button class="hx-item nav-btn" data-tab="alerts" data-icon="bell" data-i18n="nav.alerts">التنبيهات</button>
+    <button class="hx-item nav-btn" data-tab="hr" data-icon="users" data-i18n="nav.hr">الموارد البشرية</button>
+    <button class="hx-item nav-btn" data-tab="quality" data-icon="clipboard-check" data-i18n="nav.quality">الجودة</button>
+    <button class="hx-item nav-btn" data-tab="production" data-icon="chef-hat" data-i18n="nav.production">الإنتاج</button>
+    <button class="hx-item nav-btn" data-tab="inventory" data-icon="package" data-i18n="nav.inventory">المخزون والموردين</button>
+    <button class="hx-item nav-btn" data-tab="menu" data-icon="utensils" data-i18n="nav.menu">قائمة الطعام</button>
+    <button class="hx-item nav-btn" data-tab="targets" data-icon="trophy" data-role="owner" data-i18n="nav.targets">أهداف الإدارة</button>
+    <button class="hx-item nav-btn" data-tab="users" data-icon="users" data-role="owner" data-i18n="nav.users">المستخدمون</button>
+    <button class="hx-item nav-btn" data-tab="roles" data-icon="clipboard-check" data-role="owner" data-i18n="nav.roles">الصلاحيات</button>
+    <button class="hx-item nav-btn" data-tab="settings" data-icon="gear" data-role="owner" data-i18n="nav.settings">الإعدادات</button>
+    <button class="hx-item nav-btn" data-tab="auditlog" data-icon="note" data-role="owner" data-i18n="nav.auditlog">سجل الإجراءات</button>
+    <button class="hx-item nav-btn" data-tab="links" data-icon="link" data-role="owner" data-i18n="nav.links">ربط التطبيقات</button>
+    <button class="hx-item nav-btn" data-tab="profile" data-icon="user" data-i18n="nav.profile">حسابي</button>
+  </nav>
+  <button class="hx-rail" id="rail-logout" type="button" aria-label="خروج" title="خروج"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>خروج</span></button>
+  <div class="sidebar-foot" data-i18n-html="foot">4 فروع · مصر<br>بيانات تجريبية</div>
+</aside>
+<div class="fh-corner">
+  <button class="fh-circle" type="button" id="bellBtn" aria-label="الإشعارات" title="الإشعارات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><b id="bellN" class="bell-n" hidden></b></button>
+  <span class="fh-brwrap" id="brWrap">
+    <span class="fh-brchip fh-brchip-v" id="brChipV"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0"/></svg><b id="brLbl">كل الفروع</b></span>
+    <select class="fh-brsel" id="brSel" aria-label="الفرع" title="الفرع — بيتطبق على السيرفر">
+      <option value="">كل الفروع</option>
+    </select>
+  </span>
+  <button class="fh-circle mode" type="button" data-fh-mode aria-label="المظهر" title="المظهر"></button>
+  <button class="fh-circle lang" type="button" data-fh-lang aria-label="اللغة" title="اللغة"></button>
+</div>
+<div class="fh-bellpop" id="bellPop"></div>
+<main id="main" class="hx-main">
+  <header>
+    <div class="hdr-appline"><span id="app-user-line" class="hdr-appline-t">نور البحر — المالك</span><h1 id="page-title">نظرة عامة</h1></div>
+    <div class="hdr-actions">
+      <div class="gsearch-wrap"><input id="gsearch" class="search-inp" type="text" placeholder="بحث سريع" autocomplete="off" data-i18n-ph="hdr.search"><div id="gsearch-results" class="gsearch-results" hidden></div></div>
+      <button id="refresh" class="hdr-btn sm" data-i18n="hdr.refresh">تحديث</button>
+      <button id="autorefresh" class="hdr-btn sm" title="تحديث كل دقيقة" data-i18n="hdr.auto">تلقائي</button>
+      <button id="logout-btn" class="hdr-btn sm" data-i18n="hdr.logout">خروج</button>
+    </div>
+    <div class="hdr-sub"><span id="today"></span><span id="user-chip"></span><span id="updated"></span><span id="demo-flag" class="badge warn" hidden data-i18n="demo.flag">بيانات للعرض فقط</span></div>
+  </header>
+  <section id="content"><div class="loading">جاري التحميل…</div></section>
+</main>
+<nav id="bottombar">
+  <button class="bb-btn" data-tab="overview" data-icon="layout-dashboard"><span class="bb-ic"></span><span data-i18n="bb.home">الرئيسية</span></button>
+  <button class="bb-btn" data-tab="orders" data-icon="shopping-bag"><span class="bb-ic"></span><span data-i18n="bb.orders">الطلبات</span></button>
+  <button class="bb-btn" data-tab="alerts" data-icon="bell"><span class="bb-ic"></span><span data-i18n="bb.alerts">التنبيهات</span><span id="bb-alert-count" class="bb-badge" hidden></span></button>
+  <button class="bb-btn" data-tab="finance" data-icon="wallet"><span class="bb-ic"></span><span data-i18n="bb.finance">المالية</span></button>
+  <button class="bb-btn" id="bb-more" data-icon="menu"><span class="bb-ic"></span><span data-i18n="bb.more">المزيد</span></button>
+</nav>
+<div id="bb-sheet" hidden><div class="bb-sheet-inner"><h3 data-i18n="sheet.title">كل الشاشات</h3><div id="bb-sheet-list"></div><button class="btn-save" id="bb-sheet-close" data-i18n="sheet.close">إغلاق</button></div></div>
+  <button id="asst-fab" type="button" aria-label="المساعد الذكي" title="المساعد الذكي" hidden>✦</button>
+  <div id="asst-sheet" hidden>
+    <div class="asst-head"><b>المساعد الذكي</b><button id="asst-close" aria-label="إغلاق">✕</button></div>
+    <div id="asst-log"></div>
+    <div class="asst-chips">
+      <button data-q="إيراد اليوم">إيراد اليوم</button><button data-q="أحسن فرع">أحسن فرع</button><button data-q="المصروفات">المصروفات</button><button data-q="الخزنة والكاش">الخزنة</button><button data-q="المخزون">المخزون</button><button data-q="الشكاوى والتقييمات">الشكاوى</button><button data-q="الحضور اليوم">الحضور</button><button data-q="الطلبات والتوصيل">الطلبات</button>
+    </div>
+    <form id="asst-form"><input id="asst-in" maxlength="200" placeholder="اسأل عن أرقام المطعم…" autocomplete="off"><button type="submit">اسأل</button></form>
+  </div>
+<script src="/calc.js"></script>
+<script src="/shared/fh-ui.js?v=28" data-fh-app="owner"></script>
+<script src="fh-bridge.js"></script>
+<script src="lang.js?v=6"></script>
+<script src="analytics-charts.js?v=1"></script>
+<script src="records.js?v=13"></script>
+<script src="app.js?v=50"></script>
+<script src="/sw-register.js"></script>
+<script src="ai-corner.js"></script>
+<script src="/fh-session-guard.js" defer></script></body>
+</html>

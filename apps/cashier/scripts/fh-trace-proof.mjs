@@ -1,0 +1,40 @@
+import puppeteer from 'puppeteer-core';
+const BASE = 'http://127.0.0.1:4601';
+const browser = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage']});
+const page = await browser.newPage();
+await page.setViewport({width:1920, height:1080, deviceScaleFactor:1});
+const errors = [];
+page.on('pageerror', e => errors.push('pageerror: '+e.message));
+page.on('console', m => { if (m.type()==='error') errors.push('console: '+m.text()); });
+await page.goto(BASE, {waitUntil:'networkidle0'});
+await page.evaluate(async () => {
+  const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: 'general-manager', pin:'1111', branch:'b1'})});
+  sessionStorage.setItem('fh-user', JSON.stringify(await res.json()));
+});
+await page.reload({waitUntil:'networkidle0'});
+// go to Home (default screen is the register)
+await page.evaluate(() => { const b=[...document.querySelectorAll('button, a')].find(x=>/الرئيسية|Home/.test(x.innerText||'')); b && b.click(); });
+await new Promise(r=>setTimeout(r,3000));
+await page.waitForSelector('.recent-row', {timeout:10000});
+await new Promise(r=>setTimeout(r,500));
+const rec = await page.$eval('.recent-row .recent-main > div', e => e.textContent.trim());
+console.log('recent row:', rec);
+await page.click('.recent-row');
+await new Promise(r=>setTimeout(r,1800));
+const recNo = rec.split('·')[0].trim();
+const modalTxt = await page.evaluate(() => document.body.innerText);
+const ok = modalTxt.includes(recNo) && /إيصال|Receipt/i.test(modalTxt);
+console.log('deep link opens receipt', recNo, '→', ok ? 'OK' : 'FAIL');
+await page.screenshot({path:'/downloads/fh-trace-deeplink.png'});
+// assistant source line
+await page.keyboard.press('Escape');
+await page.evaluate(() => { const b=[...document.querySelectorAll('button')].find(x=>x.className.includes('asst-fab')); b && b.click(); });
+await page.waitForSelector('.asst-input', {timeout:8000});
+await page.type('.asst-input', 'مبيعات النهارده؟', {delay: 10});
+await page.click('.asst-send');
+await new Promise(r=>setTimeout(r,1800));
+const hasSrc = await page.evaluate(() => document.body.innerText.includes('المصدر: الفواتير'));
+console.log('assistant source line:', hasSrc ? 'OK' : 'FAIL');
+await page.screenshot({path:'/downloads/fh-trace-assistant.png'});
+console.log('errors:', errors.length ? errors.slice(0,5).join(' | ') : 'none');
+await browser.close();

@@ -1,0 +1,1757 @@
+{
+ "note": "DEMO menu data. Invented dishes and prices for a demo tenant; not a real menu.",
+ "brand": {
+  "gold": "#E8B429",
+  "background": "#080607",
+  "card": "#15120D",
+  "border": "#2A2418"
+ },
+ "branches": {
+  "b1": {
+   "name": "فرع ١",
+   "currency": "EGP",
+   "visible": true,
+   "products": [
+    {
+     "sku": "101",
+     "name": "سمك بلطي مشوي",
+     "price": 180.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "102",
+     "name": "سمك بوري مشوي",
+     "price": 210.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "103",
+     "name": "سمك دنيس مشوي",
+     "price": 320.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "104",
+     "name": "جمبري مشوي",
+     "price": 380.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "105",
+     "name": "كاليماري مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "106",
+     "name": "سيجادة سمك مشوية",
+     "price": 290.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "107",
+     "name": "سمك بلطي مقلي",
+     "price": 170.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "108",
+     "name": "سمك بوري مقلي",
+     "price": 200.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "109",
+     "name": "جمبري مقلي",
+     "price": 360.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "110",
+     "name": "كاليماري مقلي",
+     "price": 230.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "111",
+     "name": "بطاطس مقلية",
+     "price": 60.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "112",
+     "name": "طعمية بحري",
+     "price": 55.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "113",
+     "name": "صينية سمك مشكل",
+     "price": 850.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "114",
+     "name": "صينية جمبري مشوي",
+     "price": 1100.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "115",
+     "name": "صينية سي فود",
+     "price": 1250.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "116",
+     "name": "صينية عائلية",
+     "price": 950.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "117",
+     "name": "صينية كاليماري",
+     "price": 780.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "118",
+     "name": "شوربة سي فود",
+     "price": 95.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "119",
+     "name": "شوربة جمبري",
+     "price": 85.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "120",
+     "name": "شوربة سمك",
+     "price": 75.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "121",
+     "name": "أرز صيادية",
+     "price": 70.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "122",
+     "name": "أرز بالجمبري",
+     "price": 110.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "123",
+     "name": "أرز سادة",
+     "price": 40.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "124",
+     "name": "سلطة خضراء",
+     "price": 45.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "125",
+     "name": "طحينة",
+     "price": 35.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "126",
+     "name": "بابا غنوج",
+     "price": 40.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "127",
+     "name": "مخلل مشكل",
+     "price": 25.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "128",
+     "name": "سمك اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "129",
+     "name": "جمبري جامبو اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "130",
+     "name": "استاكوزا اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "131",
+     "name": "مياه معدنية",
+     "price": 15.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "132",
+     "name": "مياه غازية",
+     "price": 25.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "133",
+     "name": "عصير ليمون",
+     "price": 35.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "134",
+     "name": "شاي",
+     "price": 20.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "135",
+     "name": "قهوة تركي",
+     "price": 30.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "136",
+     "name": "عصير مانجو",
+     "price": 45.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "137",
+     "name": "رنجة مشوية",
+     "price": 260.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "138",
+     "name": "فيليه سمك مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "139",
+     "name": "سردين مقلي",
+     "price": 150.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "140",
+     "name": "مكرونة سي فود",
+     "price": 160.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    }
+   ],
+   "offers": [
+    {
+     "sku": 101,
+     "price": 160.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 102,
+     "price": 190.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 103,
+     "price": 300.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    }
+   ]
+  },
+  "b2": {
+   "name": "فرع ٢",
+   "currency": "EGP",
+   "visible": true,
+   "products": [
+    {
+     "sku": "201",
+     "name": "سمك بلطي مشوي",
+     "price": 180.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "202",
+     "name": "سمك بوري مشوي",
+     "price": 210.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "203",
+     "name": "سمك دنيس مشوي",
+     "price": 320.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "204",
+     "name": "جمبري مشوي",
+     "price": 380.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "205",
+     "name": "كاليماري مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "206",
+     "name": "سيجادة سمك مشوية",
+     "price": 290.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "207",
+     "name": "سمك بلطي مقلي",
+     "price": 170.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "208",
+     "name": "سمك بوري مقلي",
+     "price": 200.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "209",
+     "name": "جمبري مقلي",
+     "price": 360.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "210",
+     "name": "كاليماري مقلي",
+     "price": 230.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "211",
+     "name": "بطاطس مقلية",
+     "price": 60.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "212",
+     "name": "طعمية بحري",
+     "price": 55.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "213",
+     "name": "صينية سمك مشكل",
+     "price": 850.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "214",
+     "name": "صينية جمبري مشوي",
+     "price": 1100.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "215",
+     "name": "صينية سي فود",
+     "price": 1250.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "216",
+     "name": "صينية عائلية",
+     "price": 950.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "217",
+     "name": "صينية كاليماري",
+     "price": 780.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "218",
+     "name": "شوربة سي فود",
+     "price": 95.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "219",
+     "name": "شوربة جمبري",
+     "price": 85.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "220",
+     "name": "شوربة سمك",
+     "price": 75.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "221",
+     "name": "أرز صيادية",
+     "price": 70.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "222",
+     "name": "أرز بالجمبري",
+     "price": 110.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "223",
+     "name": "أرز سادة",
+     "price": 40.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "224",
+     "name": "سلطة خضراء",
+     "price": 45.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "225",
+     "name": "طحينة",
+     "price": 35.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "226",
+     "name": "بابا غنوج",
+     "price": 40.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "227",
+     "name": "مخلل مشكل",
+     "price": 25.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "228",
+     "name": "سمك اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "229",
+     "name": "جمبري جامبو اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "230",
+     "name": "استاكوزا اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "231",
+     "name": "مياه معدنية",
+     "price": 15.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "232",
+     "name": "مياه غازية",
+     "price": 25.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "233",
+     "name": "عصير ليمون",
+     "price": 35.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "234",
+     "name": "شاي",
+     "price": 20.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "235",
+     "name": "قهوة تركي",
+     "price": 30.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "236",
+     "name": "عصير مانجو",
+     "price": 45.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "237",
+     "name": "رنجة مشوية",
+     "price": 260.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "238",
+     "name": "فيليه سمك مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "239",
+     "name": "سردين مقلي",
+     "price": 150.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "240",
+     "name": "مكرونة سي فود",
+     "price": 160.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    }
+   ],
+   "offers": [
+    {
+     "sku": 201,
+     "price": 160.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 202,
+     "price": 190.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 203,
+     "price": 300.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    }
+   ]
+  },
+  "b3": {
+   "name": "فرع ٣",
+   "currency": "EGP",
+   "visible": true,
+   "products": [
+    {
+     "sku": "301",
+     "name": "سمك بلطي مشوي",
+     "price": 180.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "302",
+     "name": "سمك بوري مشوي",
+     "price": 210.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "303",
+     "name": "سمك دنيس مشوي",
+     "price": 320.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "304",
+     "name": "جمبري مشوي",
+     "price": 380.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "305",
+     "name": "كاليماري مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "306",
+     "name": "سيجادة سمك مشوية",
+     "price": 290.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "307",
+     "name": "سمك بلطي مقلي",
+     "price": 170.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "308",
+     "name": "سمك بوري مقلي",
+     "price": 200.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "309",
+     "name": "جمبري مقلي",
+     "price": 360.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "310",
+     "name": "كاليماري مقلي",
+     "price": 230.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "311",
+     "name": "بطاطس مقلية",
+     "price": 60.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "312",
+     "name": "طعمية بحري",
+     "price": 55.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "313",
+     "name": "صينية سمك مشكل",
+     "price": 850.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "314",
+     "name": "صينية جمبري مشوي",
+     "price": 1100.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "315",
+     "name": "صينية سي فود",
+     "price": 1250.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "316",
+     "name": "صينية عائلية",
+     "price": 950.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "317",
+     "name": "صينية كاليماري",
+     "price": 780.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "318",
+     "name": "شوربة سي فود",
+     "price": 95.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "319",
+     "name": "شوربة جمبري",
+     "price": 85.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "320",
+     "name": "شوربة سمك",
+     "price": 75.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "321",
+     "name": "أرز صيادية",
+     "price": 70.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "322",
+     "name": "أرز بالجمبري",
+     "price": 110.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "323",
+     "name": "أرز سادة",
+     "price": 40.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "324",
+     "name": "سلطة خضراء",
+     "price": 45.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "325",
+     "name": "طحينة",
+     "price": 35.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "326",
+     "name": "بابا غنوج",
+     "price": 40.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "327",
+     "name": "مخلل مشكل",
+     "price": 25.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "328",
+     "name": "سمك اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "329",
+     "name": "جمبري جامبو اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "330",
+     "name": "استاكوزا اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "331",
+     "name": "مياه معدنية",
+     "price": 15.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "332",
+     "name": "مياه غازية",
+     "price": 25.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "333",
+     "name": "عصير ليمون",
+     "price": 35.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "334",
+     "name": "شاي",
+     "price": 20.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "335",
+     "name": "قهوة تركي",
+     "price": 30.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "336",
+     "name": "عصير مانجو",
+     "price": 45.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "337",
+     "name": "رنجة مشوية",
+     "price": 260.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "338",
+     "name": "فيليه سمك مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "339",
+     "name": "سردين مقلي",
+     "price": 150.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "340",
+     "name": "مكرونة سي فود",
+     "price": 160.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    }
+   ],
+   "offers": [
+    {
+     "sku": 301,
+     "price": 160.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 302,
+     "price": 190.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 303,
+     "price": 300.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    }
+   ]
+  },
+  "b4": {
+   "name": "فرع ٤",
+   "currency": "EGP",
+   "visible": true,
+   "products": [
+    {
+     "sku": "401",
+     "name": "سمك بلطي مشوي",
+     "price": 180.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "402",
+     "name": "سمك بوري مشوي",
+     "price": 210.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "403",
+     "name": "سمك دنيس مشوي",
+     "price": 320.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "404",
+     "name": "جمبري مشوي",
+     "price": 380.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "405",
+     "name": "كاليماري مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "406",
+     "name": "سيجادة سمك مشوية",
+     "price": 290.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "407",
+     "name": "سمك بلطي مقلي",
+     "price": 170.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "408",
+     "name": "سمك بوري مقلي",
+     "price": 200.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "409",
+     "name": "جمبري مقلي",
+     "price": 360.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "410",
+     "name": "كاليماري مقلي",
+     "price": 230.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "411",
+     "name": "بطاطس مقلية",
+     "price": 60.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "412",
+     "name": "طعمية بحري",
+     "price": 55.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "413",
+     "name": "صينية سمك مشكل",
+     "price": 850.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "414",
+     "name": "صينية جمبري مشوي",
+     "price": 1100.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "415",
+     "name": "صينية سي فود",
+     "price": 1250.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "416",
+     "name": "صينية عائلية",
+     "price": 950.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "417",
+     "name": "صينية كاليماري",
+     "price": 780.0,
+     "category": "الصواني",
+     "is_tray": true,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "418",
+     "name": "شوربة سي فود",
+     "price": 95.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "419",
+     "name": "شوربة جمبري",
+     "price": 85.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "420",
+     "name": "شوربة سمك",
+     "price": 75.0,
+     "category": "الشوربة",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "421",
+     "name": "أرز صيادية",
+     "price": 70.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "422",
+     "name": "أرز بالجمبري",
+     "price": 110.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "423",
+     "name": "أرز سادة",
+     "price": 40.0,
+     "category": "الأرز",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "424",
+     "name": "سلطة خضراء",
+     "price": 45.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "425",
+     "name": "طحينة",
+     "price": 35.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "426",
+     "name": "بابا غنوج",
+     "price": 40.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "427",
+     "name": "مخلل مشكل",
+     "price": 25.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "428",
+     "name": "سمك اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "429",
+     "name": "جمبري جامبو اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "430",
+     "name": "استاكوزا اليوم",
+     "price": 0.0,
+     "category": "أسماك اليوم",
+     "is_tray": false,
+     "daily_price": true,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "431",
+     "name": "مياه معدنية",
+     "price": 15.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "432",
+     "name": "مياه غازية",
+     "price": 25.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "433",
+     "name": "عصير ليمون",
+     "price": 35.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "434",
+     "name": "شاي",
+     "price": 20.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "435",
+     "name": "قهوة تركي",
+     "price": 30.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "436",
+     "name": "عصير مانجو",
+     "price": 45.0,
+     "category": "المشروبات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "437",
+     "name": "رنجة مشوية",
+     "price": 260.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "438",
+     "name": "فيليه سمك مشوي",
+     "price": 240.0,
+     "category": "المشويات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "439",
+     "name": "سردين مقلي",
+     "price": 150.0,
+     "category": "المقليات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    },
+    {
+     "sku": "440",
+     "name": "مكرونة سي فود",
+     "price": 160.0,
+     "category": "المقبلات",
+     "is_tray": false,
+     "daily_price": false,
+     "offer_only": false,
+     "description": ""
+    }
+   ],
+   "offers": [
+    {
+     "sku": 401,
+     "price": 160.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 402,
+     "price": 190.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    },
+    {
+     "sku": 403,
+     "price": 300.0,
+     "days": "6,0,1,2,3",
+     "h_from": 12,
+     "h_to": 24,
+     "channels": "delivery,pickup"
+    }
+   ]
+  },
+  "b5": {
+   "name": "فرع ٥",
+   "currency": "KWD",
+   "visible": false,
+   "products": [],
+   "offers": []
+  },
+  "b6": {
+   "name": "فرع ٦",
+   "currency": "KWD",
+   "visible": false,
+   "products": [],
+   "offers": []
+  }
+ }
+}

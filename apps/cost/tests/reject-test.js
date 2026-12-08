@@ -1,0 +1,12 @@
+const B='http://localhost:3003';let f=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)f++};
+const post=(p,b)=>fetch(B+p,{method:'POST',headers:{'x-fh-key':'demo-fh-key'},body:JSON.stringify(b)});
+(async()=>{const ts=new Date().toISOString();
+let r=await post('/api/events/attendance',{events:[{event_id:'rj-1',branch:'b1',employee_code:'E1',type:'in',ts},{event_id:'rj-2',branch:'nowhere',employee_code:'E1',type:'in',ts}]});let j=await r.json();
+ok('attendance partial reject -> 422 ok:0 with reason',r.status==422&&j.ok===0&&j.added==1&&j.rejected==1&&j.rejected_items[0].id=='rj-2'&&/branch/.test(j.rejected_items[0].reason));
+r=await post('/api/events/attendance',{events:[{event_id:'rj-1',branch:'b1',employee_code:'E1',type:'in',ts}]});j=await r.json();ok('duplicate still 200 ok:1 (dedupe kept)',r.status==200&&j.ok===1&&j.duplicates==1);
+r=await post('/api/events/labor-cost',{rows:[{event_id:'lc-bad',branch:'zzz',date:'2026-11-24',gross_cost:100}]});j=await r.json();ok('labor rejected -> 422',r.status==422&&j.ok===0&&j.rejected_items.length==1);
+r=await post('/api/events/labor-cost',{periods:[{branch:'b1',month:'bad',gross_cost:1}]});j=await r.json();ok('labor period rejected -> 422 with month id',r.status==422&&j.rejected_items[0].id=='bad');
+r=await post('/api/events/labor-cost',{rows:[{event_id:'lc-ok',branch:'b1',date:'2026-11-24',gross_cost:100}]});ok('valid labor 200',r.status==200);
+r=await post('/api/shifts/ingest',{shifts:[{shift_id:'s-bad',branch:'zzz',worked_minutes:5,opened_at:'2026-11-24'}]});ok('shifts rejected -> 422',r.status==422);
+r=await post('/api/events/sale',{event_id:'e-rj',branch:'zzz',items:[]});ok('sale unknown branch non-2xx',r.status>=400);
+process.exit(f?1:0)})();

@@ -1,0 +1,31 @@
+// Unresolved-operation key survives page refresh and repeated clicks. Needs server on :3003 and Chrome.
+const {spawn}=require('child_process');
+(async()=>{const B='http://localhost:3003';
+ const r=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const sid=r.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1];
+ const ch=spawn('google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--remote-debugging-port=9334','about:blank'],{stdio:'ignore'});await new Promise(r=>setTimeout(r,2500));
+ const pg=(await (await fetch('http://localhost:9334/json')).json()).find(x=>x.type=='page');const ws=new WebSocket(pg.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
+ let id=0;const pend={};ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&pend[d.id])pend[d.id](d.result)};
+ const send=(method,params={})=>new Promise(r=>{pend[++id]=r;ws.send(JSON.stringify({id,method,params}))});
+ const ev=async e=>(await send('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true})).result.value;
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ await send('Network.enable');await send('Network.setCookie',{name:'sid',value:sid,url:B});await send('Page.enable');
+ await send('Page.navigate',{url:B+'/#count'});await sleep(2000);
+ // 1) first attempt: connection drops (request reaches server and commits, response lost -> simulated by real request + thrown error)
+ const keys=await ev(`(async()=>{window.__k=[];const of=window.fetch;
+   window.fetch=function(u,o){if(String(u).includes('/api/counts')&&o&&o.method=='POST'){__k.push(o.headers['x-idempotency-key']);if(__k.length==1){return of(u,o).then(()=>{throw new TypeError('network lost')})}}return of(u,o)};
+   window.alert=()=>{};try{await P('counts',{branch_id:3,item_id:5,counted_qty:21})}catch(e){}return __k})()`);
+ const stored1=await ev(`sessionStorage.getItem('op:counts')`);
+ await send('Page.navigate',{url:B+'/#count'});await send('Page.reload');await sleep(2000);
+ const stored2=await ev(`sessionStorage.getItem('op:counts')`);
+ const keys2=await ev(`(async()=>{window.__k=[];const of=window.fetch;window.fetch=function(u,o){if(String(u).includes('/api/counts')&&o&&o.method=='POST')__k.push(o.headers['x-idempotency-key']);return of(u,o)};
+   window.alert=()=>{};const a=await P('counts',{branch_id:3,item_id:5,counted_qty:21});return {k:__k,res:a}})()`);
+ const rows=(await (await fetch(B+'/api/counts',{headers:{cookie:'fh_sess_cost='+sid}})).json()).filter(c=>c.branch=='فرع ٣'&&c.item=='زيت'&&c.counted_qty==21);
+ const after=await ev(`sessionStorage.getItem('op:counts')`);
+ const T=(n,c)=>console.log(c?'PASS':'FAIL',n);
+ T('key stored after unresolved attempt',!!stored1&&JSON.parse(stored1).k==keys[0]);
+ T('key survives page refresh',stored2===stored1);
+ T('retry after refresh reuses the same key',keys2.k[0]==keys[0]);
+ T('server returns first result (duplicate flag)',keys2.res.duplicate===true);
+ T('booked exactly once',rows.length==1);
+ T('key cleared after confirmed success',after===null);
+ ws.close();ch.kill();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

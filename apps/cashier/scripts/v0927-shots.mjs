@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4600';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const mgr=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'manager', pin:'2222',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const errs=[];const page=await browser.newPage();await page.setViewport({width:1400,height:900});
+page.on('pageerror',e=>errs.push(e.message));
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},mgr);
+await page.reload({waitUntil:'networkidle0'});await sleep(2500);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الطاولات'))?.click();});await sleep(2600);
+await page.evaluate(()=>{[...document.querySelectorAll('button')].find(b=>(b.textContent||'').includes('الدور 2'))?.click();});await sleep(1500);
+await page.screenshot({path:'/downloads/v0927-cards.png'});
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الإعدادات'))?.click();});await sleep(2500);
+await page.evaluate(()=>{const el=[...document.querySelectorAll('h3')].find(h=>(h.textContent||'').includes('المستخدمون'));el?.scrollIntoView({block:'start'});window.scrollBy(0,-80);});await sleep(800);
+await page.screenshot({path:'/downloads/v0927-settings-users.png'});
+await browser.close();console.log('done; js errors:',errs.length,errs.slice(0,3));

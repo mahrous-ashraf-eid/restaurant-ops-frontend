@@ -1,0 +1,17 @@
+{
+  "name": "دفتر نور البحر — الحسابات",
+  "short_name": "دفتر الأسماك",
+  "description": "حسابات نور البحر: قيود مزدوجة ومبيعات ومشتريات ومرتبات وتقارير.",
+  "start_url": "/",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "orientation": "any",
+  "background_color": "#F3EEE2",
+  "theme_color": "#0F4A32",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

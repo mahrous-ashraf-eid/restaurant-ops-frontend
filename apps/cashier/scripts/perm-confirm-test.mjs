@@ -1,0 +1,20 @@
+// sensitive permission grants need confirmation; GM can edit the matrix but not top roles; cashier cannot.
+const B = `http://127.0.0.1:${process.env.SMOKE_PORT || 4612}/api`; let pass = 0, fail = 0;
+const ok = (n, c, x = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? '  (' + x + ')' : ''}`); };
+const call = async (m, p, b, t) => { const r = await fetch(B + p, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: b ? JSON.stringify(b) : undefined }); let j = null; try { j = await r.json(); } catch {} return { s: r.status, ...(j && typeof j === 'object' ? j : {}) }; };
+const login = async (c) => (await call('POST', '/auth/login', c)).token;
+const owner = await login({ username: 'owner', pin: '2222', branch: 'b1' }), cashier = await login({ username: 'cashier', pin: '1111', branch: 'b1' });
+const gmU = (await call('GET', '/users', null, owner)); const gm = (Array.isArray(gmU.users) ? gmU.users : Array.isArray(gmU) ? gmU : []).find?.(u => u.role === 'general_manager');
+let r = await call('PUT', '/permissions', { role: 'manager', feature: 'dayclose', action: 'reopen', allowed: true }, owner); ok('sensitive grant without confirm is refused with a warning', r.s === 409 && r.code === 'confirm_required' && !!r.warning, JSON.stringify(r).slice(0, 100));
+let m = await call('GET', '/permissions', null, owner); ok('still not granted after the refused call', !m.rows.some(x => x.role === 'manager' && x.feature === 'dayclose' && x.action === 'reopen' && x.allowed));
+r = await call('PUT', '/permissions', { role: 'manager', feature: 'dayclose', action: 'reopen', allowed: true, confirm: true }, owner); ok('confirmed grant is saved', r.s === 200);
+m = await call('GET', '/permissions', null, owner); ok('granted now', m.rows.some(x => x.role === 'manager' && x.feature === 'dayclose' && x.action === 'reopen' && x.allowed));
+r = await call('PUT', '/permissions', { role: 'manager', feature: 'dayclose', action: 'reopen', allowed: false }, owner); ok('removing a sensitive permission needs no confirmation', r.s === 200);
+r = await call('PUT', '/permissions', { role: 'manager', feature: 'reports', action: 'view', allowed: true }, owner); ok('ordinary grant needs no confirmation', r.s === 200);
+r = await call('PUT', '/permissions', { role: 'manager', feature: 'settings', action: 'edit', allowed: true, confirm: 'yes' }, owner); ok('confirm must be exactly true', r.s === 409);
+r = await call('PUT', '/permissions', { role: 'manager', feature: 'dayclose', action: 'reopen', allowed: true, confirm: true }, cashier); ok('cashier cannot grant even with confirm', r.s === 403);
+r = await call('GET', '/permissions', null, cashier); ok('cashier cannot read the matrix', r.s === 403);
+r = await call('PUT', '/permissions', { role: 'owner', feature: 'pos', action: 'view', allowed: false }, owner); ok('owner row is not editable', r.s === 400);
+const log = await call('GET', '/audit?limit=50', null, owner); const txt = JSON.stringify(log); ok('grant is in the audit log, marked sensitive', /SENSITIVE confirmed/.test(txt) && /perms\.change/.test(txt));
+await call('PUT', '/permissions', { role: 'manager', feature: 'dayclose', action: 'reopen', allowed: false }, owner);
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

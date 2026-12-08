@@ -1,0 +1,14 @@
+const B='http://localhost:3003';let f=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)f++};
+const post=(p,b,k)=>fetch(B+p,{method:'POST',headers:{'x-fh-key':k||'demo-fh-key'},body:JSON.stringify(b)});
+(async()=>{let v=await (await fetch(B+'/api/version')).json();ok('version + contracts',v.version&&v.contracts.accepts.includes('day-close-v1.4')&&v.demo===true);
+const d=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});const e={event_id:'dc-b1-'+d,branch:'b1',date:d,z_report_done:true,cash_variance:-25,checklist_complete:true,stock_counted:false,waste_logged:true,open_orders:2};
+let r=await post('/api/events/day-close',e);let j=await r.json();ok('day-close accepted',r.status==200&&j.ok&&!j.duplicate);
+j=await (await post('/api/events/day-close',{...e,stock_counted:true})).json();ok('same id replaces, flagged duplicate',j.duplicate===true);
+r=await post('/api/events/day-close',{...e,event_id:'dc-b1-1999-01-01'});ok('id/date mismatch rejected',r.status==400);
+r=await post('/api/events/day-close',{...e,branch:'nowhere'});ok('unknown branch rejected',r.status==400);
+r=await post('/api/events/day-close',{...e,cash_variance:'abc'});ok('bad number rejected',r.status==400);
+const s=await (await fetch(B+'/api/summary?days=3',{headers:{'x-fh-key':'demo-fh-key'}})).json();const dc=s.day_close.find(x=>x.branch=='b1'&&x.date==d);ok('summary day_close block, latest values',dc&&dc.stock_counted===true&&dc.cash_variance===-25&&dc.open_orders==2);
+ok('summary hourly block is array, max 28d',Array.isArray(s.hourly));
+const s2=await fetch(B+'/api/summary?days=62&branch=b1',{headers:{'x-fh-key':'demo-fh-key'}});const j2=await s2.json();const mind=j2.hourly.reduce((m,x)=>x.date<m?x.date:m,'9999');ok('hourly limited to 28 days',!j2.hourly.length||mind>=new Date(Date.now()-28*864e5).toISOString().slice(0,10));
+ok('hourly rows only date,hour,revenue,orders',j2.hourly.every(x=>Object.keys(x).sort().join()=='date,hour,orders,revenue'));
+process.exit(f?1:0)})();

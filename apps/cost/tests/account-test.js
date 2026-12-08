@@ -1,0 +1,28 @@
+const B='http://localhost:3003';let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+const L=async(u,p)=>{const r=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify(u?{user:u,password:p}:{password:p})});return {r,c:r.ok?{cookie:'fh_sess_cost='+r.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]}:null}};
+(async()=>{const o=(await L(null,'demo1234')).c;const G=(c,p)=>fetch(B+p,{headers:{...c,...X()}});const P=(c,p,b,h={})=>fetch(B+p,{method:'POST',headers:{...c,...X(),...h},body:JSON.stringify(b)});
+const stf=(await L('staff1','staff1234')).c;const br=await (await G(o,'/api/branches')).json();
+await P(o,'/api/users',{username:'newbie',name:'n',password:'Temp-pass-123',role:'staff',branch_id:br[0].id});
+let l=await L('newbie','Temp-pass-123');ok('admin-created user can log in',!!l.c);
+let me=await (await G(l.c,'/api/me')).json();ok('/me says must_change',me.must_change===true);
+let r=await G(l.c,'/api/items');let j=await r.json();ok('other calls blocked until password changed',r.status==403&&j.code=='must_change_password');
+r=await P(l.c,'/api/password',{old:'wrong',new:'Fresh-pass-456'});ok('wrong old password rejected',r.status==400);
+r=await P(l.c,'/api/password',{old:'Temp-pass-123',new:'short'});ok('short new password rejected',r.status==400);
+r=await P(l.c,'/api/password',{old:'Temp-pass-123',new:'Temp-pass-123'});ok('same password rejected',r.status==400);
+r=await P(l.c,'/api/password',{old:'Temp-pass-123',new:'Fresh-pass-456'});ok('change ok',r.status==200);
+ok('works after change',(await G(l.c,'/api/items')).status==200);
+ok('old password no longer works',!(await L('newbie','Temp-pass-123')).c);
+// keys
+const kh=(await G(o,'/api/keys'));const kj=await kh.json();ok('keys list: 5 sources, no secrets',kj.sources.length==5&&!JSON.stringify(kj).includes('fhk_'));
+r=await P(o,'/api/keys/rotate',{source:'hr'});j=await r.json();ok('rotate returns key once',r.status==200&&/^fhk_/.test(j.key));const hrk=j.key;
+const att=(k)=>fetch(B+'/api/events/attendance',{method:'POST',headers:{'x-fh-key':k},body:JSON.stringify({demo:true,events:[{event_id:'k'+Math.random(),employee_code:'E-9',branch:'b1',type:'in',ts:new Date().toISOString()}]})});
+ok('hr key works on attendance',(await att(hrk)).status==200);
+ok('hr key can read /api/summary',(await fetch(B+'/api/summary?days=1',{headers:{'x-fh-key':hrk}})).status==200);r=await fetch(B+'/api/events/sale',{method:'POST',headers:{'x-fh-key':hrk},body:'{}'});ok('hr key blocked on sales endpoint (403)',r.status==403);
+const kl=await (await G(o,'/api/keys')).json();ok('last_used recorded',!!kl.sources.find(x=>x.source=='hr').last_used);
+r=await P(o,'/api/keys/rotate',{source:'hr'});const hr2=(await r.json()).key;ok('old key dead after rotation',(await att(hrk)).status==401);ok('new key works',(await att(hr2)).status==200);
+await P(o,'/api/keys/revoke',{source:'hr'});ok('revoked key dead',(await att(hr2)).status==401);
+ok('legacy demo key still works by default',(await fetch(B+'/api/events/attendance',{method:'POST',headers:{'x-fh-key':'demo-fh-key'},body:JSON.stringify({events:[]})})).status==400);
+await P(o,'/api/keys/legacy',{enabled:false});ok('legacy key can be switched off',(await fetch(B+'/api/events/attendance',{method:'POST',headers:{'x-fh-key':'demo-fh-key'},body:JSON.stringify({events:[]})})).status==401);
+ok('staff cannot read keys',(await G(stf,'/api/keys')).status==403);
+process.exit(fail?1:0)})();

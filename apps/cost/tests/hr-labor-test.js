@@ -1,0 +1,10 @@
+const B='http://localhost:3003',K={'x-fh-key':'demo-fh-key','content-type':'application/json'};let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+(async()=>{const mo=new Date().toISOString().slice(0,7);
+const lg=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const ck='fh_sess_cost='+lg.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1];
+const S=async()=>(await (await fetch(B+'/api/summary?days=30',{headers:K})).json());
+const s0=await S();
+let r=await fetch(B+'/api/events/labor-cost',{method:'POST'});ok('needs key',r.status==401||r.status==403);
+r=await fetch(B+'/api/events/labor-cost',{method:'POST',headers:K,body:JSON.stringify({demo:true,periods:[{branch:'b1',month:mo,gross_cost:300000,headcount:30},{branch:'nope',month:mo,gross_cost:1,headcount:1},{branch:'b1',month:'2026-13',gross_cost:1,headcount:1}]})});const j=await r.json();ok('stores 1 rejects 2',r.status==422&&j.ok===0&&j.stored==1&&j.rejected==2);
+const s1=await S();ok('summary labor cost changed (HR replaces local estimate)',s1.labor_cost!==s0.labor_cost);
+r=await fetch(B+'/api/events/labor-cost',{method:'POST',headers:K,body:JSON.stringify({periods:[{branch:'b1',month:mo,gross_cost:300000,headcount:30,name:'X'}]})});ok('extra fields ignored',r.status==200);
+process.exit(fail?1:0)})();

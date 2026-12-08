@@ -1,0 +1,24 @@
+{
+  "_comment": "صلاحيات نوع الطلب في الكاشير. enforce=false يعني مفيش أي تقييد (الكل بيشوف الكل). لما يتحوّل true، كل دور بيشوف الأنواع اللي في list، والقايمة الفاضية = كل الأنواع. التفعيل بأمر واحد: node tools/enable-order-types.cjs --apply",
+  "enforce": true,
+  "roles": {
+    "cashier": [
+      "dine_in",
+      "takeaway",
+      "delivery"
+    ],
+    "employee": [
+      "dine_in"
+    ],
+    "driver": [
+      "delivery"
+    ],
+    "manager": [],
+    "general_manager": [],
+    "admin": [],
+    "owner": [],
+    "kitchen": [],
+    "stock_keeper": [],
+    "hr_manager": []
+  }
+}

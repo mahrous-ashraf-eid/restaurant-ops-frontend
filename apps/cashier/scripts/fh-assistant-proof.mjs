@@ -1,0 +1,40 @@
+import puppeteer from 'puppeteer-core';
+const BASE = 'http://127.0.0.1:4600';
+const browser = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-dev-shm-usage']});
+const page = await browser.newPage();
+await page.setViewport({width:1920, height:1080, deviceScaleFactor:1});
+const errors = [];
+page.on('pageerror', e => errors.push('pageerror: '+e.message));
+page.on('console', m => { if (m.type()==='error') errors.push('console: '+m.text()); });
+await page.goto(BASE, {waitUntil:'networkidle0'});
+await page.evaluate(async () => {
+  const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({username: 'general-manager', pin:'1111', branch:'b1'})});
+  sessionStorage.setItem('fh-user', JSON.stringify(await res.json()));
+});
+await page.reload({waitUntil:'networkidle0'});
+await page.waitForSelector('.asst-fab', {timeout:15000});
+await new Promise(r=>setTimeout(r,800));
+await page.click('.asst-fab');
+await page.waitForSelector('.asst-input', {timeout:8000});
+const ask = async (q) => {
+  await page.type('.asst-input', q, {delay: 15});
+  await page.click('.asst-send');
+  await new Promise(r=>setTimeout(r,1800));
+};
+await ask('مبيعات النهارده كام؟');
+await ask('حالة الوردية؟');
+await page.screenshot({path:'/downloads/fh-assistant-ar.png'});
+await page.evaluate(() => {
+  const b=[...document.querySelectorAll('button')].find(x=>/^\s*EN\s*$|English/.test(x.innerText));
+  if (b) b.click();
+});
+await new Promise(r=>setTimeout(r,1500));
+await page.waitForSelector('.asst-fab', {timeout:8000});
+const panelOpen = await page.$('.asst-panel') !== null;
+if (!panelOpen) await page.click('.asst-fab');
+await page.waitForSelector('.asst-input', {timeout:8000});
+await ask('any open orders?');
+await ask('top selling items today?');
+await page.screenshot({path:'/downloads/fh-assistant-en.png'});
+console.log('errors:', errors.length ? errors.slice(0,5).join(' | ') : 'none');
+await browser.close();

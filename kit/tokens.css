@@ -1,0 +1,31 @@
+@font-face{font-family:'Cairo';src:url(fonts/Cairo.ttf);font-weight:200 900;font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/PlexArabic-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/PlexArabic-Bold.ttf);font-weight:700;font-display:swap}
+/* نور البحر - متغيرات التصميم. ثلاث ثيمات: light | dark | gold (ذهبي على داكن). */
+:root{
+  --font-ui:'Cairo',system-ui,sans-serif;
+  --font-num:'IBM Plex Sans Arabic','Cairo',sans-serif;
+  --fs-title:24px;--fs-h:16px;--fs-body:14px;--fs-cap:12px;--fs-kpi:30px;--fs-kpi-pos:36px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;
+  --r-card:16px;--r-ctl:12px;--r-pill:999px;
+  --row-h:40px;--row-h-dense:32px;--ctl-h:44px;--tap:48px;
+  --side-w:84px;
+}
+:root,[data-theme="light"]{
+  --bg:#F4F6F3;--card:#FFFFFF;--bd:#E3E8E3;--tx:#1B2A22;--mu:#5B6B62;
+  --pr:#0E5A3A;--pr-tx:#FFFFFF;--bar:#3F8A68;--accent:#D9A441;--accent-tx:#1B2A22;
+  --ok:#2E9E6B;--bad:#C8402F;--warn-bg:#FBEFD3;--warn-tx:#8A6410;--bad-bg:#F9DEDA;
+  --chip:#E8F1EC;--side:#0E5A3A;--side-tx:#CFE3D8;--hover:#F0F4F1;--overlay:rgba(14,23,20,.45);
+}
+[data-theme="dark"]{
+  --bg:#0E1714;--card:#15231E;--bd:#22352D;--tx:#EEF2EC;--mu:#93A69B;
+  --pr:#34C38F;--pr-tx:#0E1714;--bar:#2F9E78;--accent:#D9A441;--accent-tx:#1B2A22;
+  --ok:#34C38F;--bad:#F08A7A;--warn-bg:#3A3016;--warn-tx:#E5C06A;--bad-bg:#3F1F1B;
+  --chip:#1C3128;--side:#0B120F;--side-tx:#CFE3D8;--hover:#1A2C25;--overlay:rgba(0,0,0,.6);
+}
+[data-theme="gold"]{
+  --bg:#0B2B2B;--card:#103A3A;--bd:#1D5050;--tx:#F3EEDF;--mu:#9DB8B0;
+  --pr:#E0B04F;--pr-tx:#1B2A22;--bar:#2F8079;--accent:#E0B04F;--accent-tx:#1B2A22;
+  --ok:#5FD1A0;--bad:#F08A7A;--warn-bg:#4A3C16;--warn-tx:#F0CD7A;--bad-bg:#4A2420;
+  --chip:#164848;--side:#071E1E;--side-tx:#CFE3D8;--hover:#164242;--overlay:rgba(0,0,0,.6);
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نور البحر · نموذج الهيكل والمكونات</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="base.css"></head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></symbol><symbol id="i-pos" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15h0"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></symbol><symbol id="i-cost" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.8 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.4-.5-3-1.5M12 6v2M12 16v2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></symbol><symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6.5 6.5 0 013.5 6"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol><symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0"/></symbol></svg>
+<div class="shell">
+<aside class="side">
+ <img class="logo" src="logo-white.png" alt="نور البحر">
+ <div class="tg">
+  <div class="seg" role="group" aria-label="المظهر"><button data-theme-btn="light" aria-label="فاتح"><svg class="i"><use href="#i-sun"/></svg></button><button data-theme-btn="dark" aria-label="داكن"><svg class="i"><use href="#i-moon"/></svg></button></div>
+  <div class="seg" role="group" aria-label="اللغة"><button data-lang-btn="ar">عربي</button><button data-lang-btn="en">EN</button></div>
+ </div>
+ <nav class="nav"><a href="#" aria-current="page"><svg class="i"><use href="#i-home"/></svg><span>الرئيسية</span></a><a href="#"><svg class="i"><use href="#i-pos"/></svg><span>الكاشير</span></a><a href="#"><svg class="i"><use href="#i-box"/></svg><span>المخزن</span></a><a href="#"><svg class="i"><use href="#i-cost"/></svg><span>التكاليف</span></a><a href="#"><svg class="i"><use href="#i-book"/></svg><span>الحسابات</span></a><a href="#"><svg class="i"><use href="#i-team"/></svg><span>طاقم</span></a></nav>
+</aside>
+<div class="main">
+ <header class="topbar">
+  <h1>أهلا بك<small>الخميس 3 ديسمبر · كل الفروع</small></h1>
+  <div class="menu-items">
+   <button class="btn hide-narrow">اليوم ▾</button><button class="btn hide-narrow">كل الفروع ▾</button>
+   <div class="kebab"><button class="btn icon" aria-label="المزيد"><svg class="i"><use href="#i-dots"/></svg></button>
+    <div class="pop"><a href="#" data-theme-btn="gold"><svg class="i"><use href="#i-spark"/></svg>الثيم الذهبي</a><a href="#"><svg class="i"><use href="#i-cal"/></svg>الفترة</a><a href="#"><svg class="i"><use href="#i-shop"/></svg>الفروع</a></div></div>
+  </div>
+ </header>
+ <section class="kpis">
+  <div class="kpi"><div class="h"><span>مبيعات اليوم</span><span class="ico"><svg class="i"><use href="#i-pos"/></svg></span></div><b class="num">48,250</b><span class="d up">▲ 12% عن أمس · ج.م</span></div>
+  <div class="kpi"><div class="h"><span>أصناف ناقصة</span><span class="ico"><svg class="i"><use href="#i-box"/></svg></span></div><b class="num">17</b><span class="d dn">▼ تحتاج طلب شراء</span></div>
+  <div class="kpi"><div class="h"><span>تكلفة العمالة</span><span class="ico"><svg class="i"><use href="#i-team"/></svg></span></div><b class="num">22%</b><span class="d">من المبيعات</span></div>
+ </section>
+ <section class="card"><h3>المبيعات بالساعة (ج.م)</h3><div class="bars-chart"><div class="b" style="height:20%"></div><div class="b" style="height:35%"></div><div class="b" style="height:55%"></div><div class="b peak" style="height:92%"></div><div class="b" style="height:78%"></div><div class="b" style="height:48%"></div></div></section>
+ <section class="table-wrap">
+  <div class="filters"><input class="btn" style="width:220px;text-align:start" placeholder="بحث عن صنف"><button class="btn">القسم ▾</button><button class="btn primary" data-open="m1"><svg class="i"><use href="#i-box"/></svg> استلام بضاعة</button></div>
+  <table class="dense"><thead><tr><th style="width:40px"><input type="checkbox" data-all aria-label="تحديد الكل"></th><th>الصنف</th><th class="num">الرصيد (كجم)</th><th>الحالة</th></tr></thead><tbody>
+   <tr><td><input type="checkbox"></td><td>دنيس</td><td class="num">12</td><td><span class="chip bad">ناقص</span></td></tr>
+   <tr><td><input type="checkbox"></td><td>جمبري جامبو</td><td class="num">28</td><td><span class="chip warn">قارب على النفاد</span></td></tr>
+   <tr><td><input type="checkbox"></td><td>سي باس</td><td class="num">64</td><td><span class="chip">كافي</span></td></tr></tbody></table>
+  <div class="bulk"><b><span data-count>0</span> محدد</b><button class="btn green">اطلب شراء</button><button class="btn">اطبع</button></div>
+ </section>
+ <section class="card"><h3>إضافة صنف</h3><form class="form">
+  <div class="field"><label>اسم الصنف</label><input value="دنيس"></div>
+  <div class="field err"><label>الكمية</label><input value=""><span class="hint">الكمية مطلوبة</span></div>
+  <div class="field"><label>ملاحظات</label><textarea></textarea></div>
+  <div class="form-actions"><button type="button" class="btn primary big">حفظ</button><button type="button" class="btn big">إلغاء</button></div></form></section>
+ <section class="card"><div class="empty"><div class="ico"><svg class="i"><use href="#i-box"/></svg></div><h3>مفيش أصناف لسه</h3><p>ضيف أول صنف عشان يظهر هنا.</p><button class="btn primary">إضافة صنف</button></div></section>
+</div></div>
+<button class="fab" aria-label="المساعد"><svg class="i"><use href="#i-spark"/></svg></button>
+<div class="modal-bg" id="m1"><div class="modal"><h2>استلام بضاعة</h2><p>هيتسجل الاستلام في المخزن والحسابات.</p><div class="acts"><button class="btn primary" data-close>تأكيد</button><button class="btn" data-close>إلغاء</button></div></div></div>
+<script src="shell.js"></script></body></html>

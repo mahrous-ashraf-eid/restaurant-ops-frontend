@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نور البحر - دخول المالك</title>
+<script src="theme.js"></script>
+<script src="lang.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="logo.png">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 36px 32px; width: 340px; text-align: center; }
+  .login-card img { width: 130px; border-radius: 18px; margin-bottom: 16px; }
+  .login-card h1 { font-size: 22px; margin-bottom: 4px; }
+  .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .login-card input { width: 100%; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 11px 14px; font-size: 15px; font-family: inherit; margin-bottom: 12px; text-align: center; }
+  .login-card button { width: 100%; background: var(--gold); border: none; color: #111; font-weight: 700; padding: 11px; border-radius: 10px; font-size: 15px; cursor: pointer; font-family: inherit; }
+  .login-card button:hover { background: var(--gold-bright); }
+  .err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 18px; }
+</style>
+</head>
+<body>
+  <form class="login-card" id="f">
+    <img src="logo.png" alt="نور البحر">
+    <h1 data-i18n="brand.name">نور البحر</h1>
+    <p data-i18n="login.sub">لوحة تحكم المالك</p>
+    <div id="pin-view">
+      <p style="font-size:15px;color:var(--text);margin-bottom:10px" data-i18n="login.pin">ادخل بالبين كود بتاعك</p>
+      <div id="dots" style="letter-spacing:10px;font-size:26px;margin-bottom:14px;color:var(--gold)">○○○○</div>
+      <div id="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr"></div>
+      <button type="button" id="classic" style="background:none;border:none;color:var(--muted);margin-top:14px;text-decoration:underline" data-i18n="login.classic">دخول باسم المستخدم وكلمة المرور</button>
+    </div>
+    <div id="classic-view" style="display:none">
+      <input type="text" id="un" placeholder="اسم المستخدم" autocomplete="username" data-i18n-ph="login.un">
+      <input type="password" id="pw" placeholder="كلمة المرور" autocomplete="current-password" data-i18n-ph="login.pw">
+      <button type="submit" data-i18n="login.submit">دخول</button>
+      <button type="button" id="back-pin" style="background:none;border:none;color:var(--muted);margin-top:12px;text-decoration:underline" data-i18n="login.back">رجوع للبين كود</button>
+    </div>
+    <div class="err" id="err"></div>
+  </form>
+<script src="sso-login.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

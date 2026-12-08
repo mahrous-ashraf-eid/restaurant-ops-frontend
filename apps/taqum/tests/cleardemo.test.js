@@ -1,0 +1,51 @@
+'use strict';
+/* Clearing demo data: owner only, typed phrase, needs a real owner, removes only demo rows, audited. */
+process.env.TAQUUM_DB = ':memory:';
+const test = require('node:test');
+const assert = require('node:assert');
+const express = require('express');
+const { db } = require('../src/db');
+const { seedRolePermissions } = require('../src/permissions');
+const { seedPayrollSettings } = require('../src/payroll');
+const { sessionMiddleware } = require('../src/auth');
+const { recordPunch } = require('../src/punches');
+seedRolePermissions(); seedPayrollSettings();
+db.prepare(`INSERT INTO branches (id, code, slug, name_ar) VALUES (1,'B1','b1','فرع ١')`).run();
+db.prepare(`INSERT INTO employees (id, code, name_ar, branch_id, base_salary, status, demo) VALUES (1,'DEM-0001','تجريبي',1,6000,'active',1),(2,'B1-001','حقيقي',1,5000,'active',0)`).run();
+const mk = (id, u, role, emp, demo) => db.prepare(`INSERT INTO users (id, username, password_hash, display_name, role, employee_id, branch_id, must_change, active, demo) VALUES (?,?,?,?,?,?,NULL,0,1,?)`).run(id, u, 'x', u, role, emp, demo);
+mk(1, 'demo-owner', 'owner', null, 1); mk(2, 'demo-hr', 'hr_manager', null, 1);
+const sess = (t, u) => db.prepare(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?,?,?)`).run(t, u, new Date(Date.now() + 3600e3).toISOString());
+sess('demo', 1); sess('hr', 2);
+const app = express(); app.use(express.json()); app.use(sessionMiddleware);
+app.use('/api/auth', require('../src/auth').router); app.use('/api', require('../src/routes').router); app.use('/api', require('../src/system').router);
+let base, srv;
+test.before(async () => { await new Promise(r => { srv = app.listen(0, () => { base = 'http://127.0.0.1:' + srv.address().port; r(); }); }); });
+test.after(() => { srv.close(); });
+const call = async (p, tok, method = 'GET', body) => { const r = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', Cookie: 'taqum_session=' + tok }, body: body ? JSON.stringify(body) : undefined }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {} return { s: r.status, t, j }; };
+const PH = 'امسح البيانات التجريبية';
+test('guards: owner only, phrase, real owner first', async () => {
+  for (const code of ['DEM-0001', 'B1-001']) for (const ts of ['2026-11-10T09:00:00', '2026-11-10T17:00:00']) recordPunch({ employeeCode: code, ts, type: ts.includes('T09') ? 'in' : 'out', method: 'kiosk', source: 'kiosk' });
+  db.prepare(`INSERT INTO leaves (employee_id, type, from_date, to_date, reason) VALUES (1,'annual','2026-12-01','2026-12-02','x'),(2,'annual','2026-12-05','2026-12-06','y')`).run();
+  assert.strictEqual(db.prepare(`SELECT demo FROM punches WHERE employee_code='B1-001' LIMIT 1`).get().demo, 0, 'real employee punches are not demo');
+  assert.strictEqual((await call('/api/system/clear-demo', 'hr', 'POST', { confirm: PH })).s, 403);
+  assert.strictEqual((await call('/api/system/clear-demo', 'demo', 'POST', { confirm: 'x' })).s, 400);
+  assert.strictEqual((await call('/api/system/clear-demo', 'demo', 'POST', { confirm: PH })).s, 409, 'no real owner yet');
+  assert.strictEqual((await call('/api/system/demo-status', 'demo')).j.has_demo, true);
+});
+test('clears only demo rows and keeps real ones', async () => {
+  mk(3, 'demo-owner', 'owner', null, 0); sess('real', 3);
+  const r = await call('/api/system/clear-demo', 'real', 'POST', { confirm: PH }); assert.strictEqual(r.s, 200, r.t);
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM employees WHERE id=1').get().n, 0);
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM employees WHERE id=2').get().n, 1, 'real employee kept');
+  assert.strictEqual(db.prepare(`SELECT COUNT(*) n FROM punches WHERE employee_code='DEM-0001'`).get().n, 0);
+  assert.strictEqual(db.prepare(`SELECT COUNT(*) n FROM punches WHERE employee_code='B1-001'`).get().n, 2, 'real punches kept');
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM leaves').get().n, 1);
+  assert.deepStrictEqual(db.prepare('SELECT username FROM users').all().map(u => u.username), ['demo-owner']);
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM branches').get().n, 1, 'branches kept');
+  assert.ok(db.prepare(`SELECT 1 FROM audit_log WHERE action='demo_data_cleared'`).get());
+  assert.strictEqual((await call('/api/system/demo-status', 'real')).j.has_demo, false);
+});
+test('employees created later are not demo', async () => {
+  const r = await call('/api/employees', 'real', 'POST', { name_ar: 'موظف جديد', branch_id: 1, base_salary: 4000 }); assert.strictEqual(r.s, 200, r.t);
+  assert.strictEqual(db.prepare(`SELECT demo FROM employees WHERE name_ar='موظف جديد'`).get().demo, 0);
+});

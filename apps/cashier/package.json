@@ -1,0 +1,76 @@
+{
+  "name": "restaurant-ops-cashier",
+  "version": "2.54.0",
+  "private": true,
+  "description": "Nour El Bahr (نور البحر) cashier/POS - demo build, pushes sale events per FH contract v1.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "electron": "electron .",
+    "desktop:build": "electron-builder --win nsis",
+    "test": "node scripts/smoke-test.mjs",
+    "budget": "node scripts/fh-budget-check.mjs",
+    "desktop": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "better-sqlite3": "^11.10.0",
+    "compression": "^1.8.2",
+    "express": "^4.21.2",
+    "nanoid": "^5.1.5",
+    "puppeteer-core": "^25.18.1",
+    "qrcode": "^1.5.4",
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "framer-motion": "^11.15.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.11"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.demo.cashier",
+    "productName": "Nour El Bahr Cashier",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "server/**",
+      "dist/**",
+      "electron/**",
+      "package.json",
+      "update-config.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.example.invalid/cashier/"
+      }
+    ]
+  },
+  "author": "Nour El Bahr",
+  "engines": {
+    "node": ">=22.13"
+  }
+}

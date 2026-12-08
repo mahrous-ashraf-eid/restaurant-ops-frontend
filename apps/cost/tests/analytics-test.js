@@ -1,0 +1,23 @@
+const {varianceAnalysis,sd}=require('../backend/analytics');let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const R=(o)=>({item:'x',unit:'kg',avg_cost:10,theoretical:100,actual:100,waste:0,count_loss:0,yield_measured:true,...o});
+let v=varianceAnalysis([R({actual:110})]);let r=v.rows[0];
+ok('variance = actual - theoretical',r.variance===10);ok('pct = 10%',Math.abs(r.variance_pct-0.1)<1e-12);ok('cost = 10 x 10 = 100',r.variance_cost===100);ok('flag over 5%',r.flag_pct===true);
+ok('z needs 5+ items: null with one',r.z===null&&v.stats.z_available===false);
+ok('within 5% not flagged',varianceAnalysis([R({actual:104})]).rows[0].flag_pct===false);
+ok('zero theoretical: pct null, not NaN',varianceAnalysis([R({theoretical:0,actual:5})]).rows[0].variance_pct===null);
+ok('zero theoretical with usage: no_sales_usage',varianceAnalysis([R({theoretical:0,actual:5})]).rows[0].cause=='no_sales_usage');
+ok('under-use is within_expected',varianceAnalysis([R({actual:90})]).rows[0].cause=='within_expected');
+ok('cause waste_logged when waste>=60% of variance',varianceAnalysis([R({actual:110,waste:7})]).rows[0].cause=='waste_logged');
+ok('cause count_shortage',varianceAnalysis([R({actual:110,waste:1,count_loss:6})]).rows[0].cause=='count_shortage');
+ok('cause yield_estimate when yield not measured',varianceAnalysis([R({actual:110,yield_measured:false})]).rows[0].cause=='yield_estimate');
+ok('cause portion_or_unrecorded otherwise',varianceAnalysis([R({actual:110})]).rows[0].cause=='portion_or_unrecorded');
+// ranking and z-score on known data: 6 items, five at +1%, one at +30%
+const rows=[1,1,1,1,1,30].map((p,i)=>R({item:'i'+i,actual:100+p}));v=varianceAnalysis(rows);
+ok('ranked by cost, biggest loss first',v.rows[0].item=='i5');
+const pcts=[0.01,0.01,0.01,0.01,0.01,0.3];const m=pcts.reduce((a,b)=>a+b)/6,s=sd(pcts);
+ok('z-score matches hand calculation',Math.abs(v.rows[0].z-(0.3-m)/s)<1e-9);
+ok('z > 2 flags the outlier (n=6)',v.rows[0].flag_z===true&&v.rows[1].flag_z===false);
+ok('totals add up',Math.abs(v.totals.variance_cost-(5*10+300))<1e-9);
+ok('no rounding inside calculation',varianceAnalysis([R({actual:100.123456})]).rows[0].variance===100.123456-100);
+ok('sentence is one Arabic sentence with the item name',/^x:/.test(varianceAnalysis([R({actual:110})]).rows[0].sentence));
+process.exit(fail?1:0);

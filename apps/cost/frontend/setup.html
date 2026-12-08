@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مراقبة التكاليف - أول تشغيل</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{--bg:#0f1a17;--card:#16241f;--line:#274038;--txt:#eaf3ef;--mut:#8b9a92;--g:#e8b429;--pos:#2f9e6f;--neg:#d9534f}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:420px;max-width:100%}
+  .ic{width:54px;height:54px;border-radius:14px;background:#1d2f28;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--g)}
+  h1{font-size:20px;margin:0 0 6px;text-align:center}
+  .sub{color:var(--mut);font-size:13px;line-height:1.7;text-align:center;margin-bottom:20px}
+  label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+  label small{color:var(--mut);font-weight:400;margin-inline-start:6px}
+  .inp{display:flex;align-items:center;gap:8px;background:#1d2f28;border:1px solid var(--line);border-radius:9px;padding:0 12px;margin-bottom:6px}
+  .inp:focus-within{border-color:var(--g)}
+  .inp input{flex:1;background:none;border:0;color:var(--txt);padding:11px 0;font:inherit;font-size:15px}
+  .inp input:focus{outline:none}
+  .hint{font-size:12px;color:var(--mut);min-height:16px;margin-bottom:12px}
+  .hint.ok{color:var(--pos)}.hint.bad{color:var(--neg)}
+  .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 12px}
+  .bar span{display:block;height:100%;width:0;background:var(--g);transition:width .15s}
+  button{width:100%;background:var(--g);border:0;color:#111;font-weight:700;padding:12px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer}
+  button:disabled{background:#2b3f37;color:#7d8d86;box-shadow:none;cursor:not-allowed}
+  .err{color:var(--neg);font-size:13px;min-height:18px;text-align:center;margin-top:8px}
+  .foot{color:var(--mut);font-size:12px;text-align:center;line-height:1.7;margin-top:14px}
+</style>
+</head>
+<body>
+<form class="card" id="su">
+  <div class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></div>
+  <h1>أول تشغيل — اختار كلمة السر</h1>
+  <div class="sub">دي أول مرة يفتح فيها التطبيق. اختار كلمة سر للمالك، وبعدها تدخل بيها على طول.</div>
+  <label for="pw">كلمة السر <small>8 حروف أو أرقام على الأقل</small></label>
+  <div class="inp"><input type="password" id="pw" autocomplete="new-password" placeholder="اكتب كلمة السر" autofocus></div>
+  <div class="bar"><span id="bar"></span></div>
+  <div class="hint" id="hp"></div>
+  <label for="cf">تأكيد كلمة السر</label>
+  <div class="inp"><input type="password" id="cf" autocomplete="new-password" placeholder="اكتبها تاني"></div>
+  <div class="hint" id="hc"></div>
+  <button type="submit" id="go" disabled>حفظ ودخول</button>
+  <div class="err" id="err"></div>
+  <div class="foot">كلمة السر بتتخزن مشفّرة في قاعدة البيانات. مفيش كلمة افتراضية ومفيش ملف كلمات سر، والإعداد بيتعمل من الجهاز ده بس.</div>
+</form>
+<script src="setup.js"></script>
+</body>
+</html>

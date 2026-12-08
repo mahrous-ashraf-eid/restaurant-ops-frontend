@@ -1,0 +1,12 @@
+const B='http://localhost:4650/api';
+const call=async(m,p,tok,body)=>{const r=await fetch(B+p,{method:m,headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:body?JSON.stringify(body):undefined});await r.text();return r.status};
+const lg=await fetch(B+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:'cashier',password:'demo-cashier-123',branch:'b1'})});const tok=(await lg.json()).token;
+await call('POST','/shifts/open',tok,{cashier_name:'x',opening_cash:0});
+const pr=await (await fetch(B+'/products',{headers:{authorization:'Bearer '+tok}})).json();const p=(pr.products||pr).find(x=>!x.daily_price&&x.price>0);
+const run=async(name,n,fn)=>{const t=Date.now();const res=await Promise.all(Array.from({length:n},(_,i)=>fn(i)));const c={};res.forEach(s=>c[s]=(c[s]||0)+1);console.log(name,n,'reqs',(Date.now()-t)+'ms',JSON.stringify(c));};
+await run('GET /products',2000,()=>call('GET','/products',tok));
+await run('GET /orders',1000,()=>call('GET','/orders',tok));
+await run('POST /orders (create)',500,()=>call('POST','/orders',tok,{order_type:'retail',items:[{product_id:p.id,qty:1}]}));
+await run('bad login flood',300,()=>call('POST','/auth/login',null,{username:'cashier',password:'wrong'}));
+await run('no-token flood',1000,()=>call('GET','/orders',null));
+console.log('health after load:',await call('GET','/products',tok));

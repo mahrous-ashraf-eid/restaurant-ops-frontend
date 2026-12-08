@@ -1,0 +1,27 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4601';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const login=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'general-manager', pin:'1111',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();await page.setViewport({width:900,height:1100});
+page.on('console',m=>{if(m.type()==='error')console.log('PAGE ERR:',m.text().slice(0,300));});
+page.on('pageerror',e=>console.log('PAGEERROR:',String(e).slice(0,300)));
+await page.evaluateOnNewDocument(()=>{window.print=()=>{};});
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');localStorage.removeItem('fh-kitchen-dismissed');sessionStorage.setItem('fh-user',JSON.stringify(u));},login);
+await page.reload({waitUntil:'networkidle0'});await sleep(1500);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('مطبخ'))?.click();});
+await sleep(2200);
+const r=await page.evaluate(()=>{
+  const cards=[...document.querySelectorAll('.kitchen-card')];
+  const c=cards.find(c=>!(c.textContent||'').includes('اتلغى'));
+  if(!c)return 'no live card';
+  const b=[...c.querySelectorAll('button')].find(b=>(b.textContent||'').trim()==='طباعة');
+  if(!b)return 'no print btn: '+[...c.querySelectorAll('button')].map(x=>x.textContent.trim()).join('|');
+  b.click();return 'clicked';
+});
+console.log(r);
+await sleep(1500);
+const st=await page.evaluate(()=>({portal:!!document.querySelector('.print-portal-root'),cls:document.body.className,txt:(document.querySelector('.print-portal-root')||{}).textContent?.slice(0,80)}));
+console.log(JSON.stringify(st));
+await page.screenshot({path:'/downloads/dbg-portal.png'});
+await browser.close();

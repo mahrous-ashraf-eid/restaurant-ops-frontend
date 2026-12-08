@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نور البحر - أول تشغيل</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="logo.png">
+<style>
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .su-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 32px; width: 420px; max-width: 100%; }
+  .su-head { text-align: center; margin-bottom: 22px; }
+  .su-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; color: var(--gold); }
+  .su-card h1 { font-size: 21px; margin-bottom: 6px; }
+  .su-card .sub { color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .su-field { margin-bottom: 14px; }
+  .su-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .su-field label small { color: var(--muted); font-weight: 400; margin-inline-start: 6px; }
+  .su-inp { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+  .su-inp:focus-within { border-color: var(--gold); }
+  .su-inp input { flex: 1; background: none; border: none; color: var(--text); padding: 11px 0; font-size: 15px; font-family: inherit; }
+  .su-inp input:focus { outline: none; }
+  .su-inp .eye { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; display: inline-flex; }
+  .su-hint { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+  .su-hint.ok { color: var(--green, #2f9e6f); }
+  .su-hint.bad { color: var(--red, #d9534f); }
+  .su-bar { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .su-bar span { display: block; height: 100%; width: 0; background: var(--gold); transition: width .15s; }
+  .su-btn { width: 100%; background: var(--gold); border: none; color: #111; font-weight: 700; padding: 12px; border-radius: 10px; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 6px; }
+  .su-btn:hover { background: var(--gold-bright); }
+  .su-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .su-err { color: var(--red, #d9534f); font-size: 13px; margin-top: 10px; min-height: 18px; text-align: center; }
+  .su-foot { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.7; }
+</style>
+</head>
+<body>
+  <form class="su-card" id="su" autocomplete="off">
+    <div class="su-head">
+      <div class="su-ic" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+      </div>
+      <h1>أول تشغيل — اختار كلمة السر</h1>
+      <div class="sub">دي أول مرة يفتح فيها التطبيق. اختار كلمة سر للمالك، وبعدها تدخل بيها على طول.</div>
+    </div>
+
+    <div class="su-field">
+      <label for="pw">كلمة السر <small>8 حروف أو أرقام على الأقل</small></label>
+      <div class="su-inp">
+        <input type="password" id="pw" autocomplete="new-password" placeholder="اكتب كلمة السر" autofocus>
+        <button type="button" class="eye" data-eye="pw" aria-label="إظهار كلمة السر">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+      <div class="su-bar"><span id="bar"></span></div>
+      <div class="su-hint" id="hint-pw"></div>
+    </div>
+
+    <div class="su-field">
+      <label for="cf">تأكيد كلمة السر</label>
+      <div class="su-inp">
+        <input type="password" id="cf" autocomplete="new-password" placeholder="اكتبها تاني">
+        <button type="button" class="eye" data-eye="cf" aria-label="إظهار التأكيد">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+      <div class="su-hint" id="hint-cf"></div>
+    </div>
+
+    <div class="su-field">
+      <label for="pin">رقم سري سريع <small>اختياري — 4 لـ8 أرقام للدخول السريع</small></label>
+      <div class="su-inp">
+        <input type="text" id="pin" inputmode="numeric" maxlength="8" placeholder="مثال 4821" dir="ltr" style="text-align:right">
+      </div>
+      <div class="su-hint" id="hint-pin"></div>
+    </div>
+
+    <button type="submit" class="su-btn" id="go">حفظ ودخول</button>
+    <div class="su-err" id="err"></div>
+    <div class="su-foot">كلمة السر بتتخزن مشفّرة في قاعدة البيانات. مفيش كلمة افتراضية ومفيش ملف كلمات سر.</div>
+  </form>
+<script src="setup.js"></script>
+</body>
+</html>

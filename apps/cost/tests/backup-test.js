@@ -1,0 +1,15 @@
+const B='http://localhost:3003';let f=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)f++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+(async()=>{const l=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const o={cookie:'fh_sess_cost='+l.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+const P=(p,b,h)=>fetch(B+p,{method:'POST',headers:{...o,...X(),...(h||{})},body:JSON.stringify(b||{})});
+let r=await P('/api/backups');let j=await r.json();ok('manual backup created',r.status==200&&/^cost-\d{8}-\d{6}-manual\.db$/.test(j.name));const n=j.name;
+r=await fetch(B+'/api/backups',{headers:o});j=await r.json();ok('listed',j.backups.some(b=>b.name==n&&b.bytes>10000));
+r=await fetch(B+'/api/backups/download?name='+n,{headers:o});const buf=Buffer.from(await r.arrayBuffer());ok('download is a SQLite file',r.status==200&&buf.slice(0,15).toString()=='SQLite format 3');
+r=await fetch(B+'/api/backups/download?name=../../etc/passwd',{headers:o});ok('path traversal refused',r.status==404);
+const stf=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({user:'staff1',password:'staff1234'})});const sc={cookie:'fh_sess_cost='+stf.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+ok('staff cannot list backups',(await fetch(B+'/api/backups',{headers:sc})).status>=401);
+r=await P('/api/backups/restore',{name:n});ok('restore needs confirm',r.status==400);
+r=await P('/api/backups/restore',{name:'cost-20200101-000000.db',confirm:true});ok('unknown backup 404',r.status==404);
+await P('/api/rate',{rate:123});r=await P('/api/backups/restore',{name:n,confirm:true});j=await r.json();ok('restore staged with safety backup',r.status==200&&j.restart_required&&/presafe/.test(j.safety_backup));
+ok('anon refused',(await fetch(B+'/api/backups')).status==401);
+process.exit(f?1:0)})();

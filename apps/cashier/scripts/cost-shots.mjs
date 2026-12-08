@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--lang=ar'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1.5 });
+await p.setExtraHTTPHeaders({ 'X-FH-Key': 'CHANGE_ME' });
+await p.goto('http://localhost:3003/api/menu', { waitUntil: 'networkidle0' });
+await p.screenshot({ path: 'shots/p8-cost-menu.png' });
+await p.goto('http://localhost:3003/api/summary?days=7&branch=b1', { waitUntil: 'networkidle0' });
+await p.evaluate(() => { const el = [...document.querySelectorAll('*')].find(x => x.children.length === 0 && /by_zone/.test(x.textContent)); el?.scrollIntoView({ block: 'center' }); });
+await p.screenshot({ path: 'shots/p8-cost-summary.png' });
+await b.close();
+console.log('done');

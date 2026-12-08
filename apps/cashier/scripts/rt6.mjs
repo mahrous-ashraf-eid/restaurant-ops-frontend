@@ -1,0 +1,12 @@
+const B='http://localhost:4601';
+const P=(p,b,t,h={})=>fetch(B+p,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,...h},body:JSON.stringify(b)}).then(async r=>({code:r.status,body:await r.json()}));
+const c=(await P('/api/auth/login',{username: 'general-manager', pin:'1111',branch:'b1'})).body;
+const prods=await fetch(B+'/api/products',{headers:{Authorization:'Bearer '+c.token}}).then(r=>r.json());
+const pr=prods.find(p=>p.price>0&&!p.daily_price);
+const o=(await P('/api/orders',{order_type:'dine_in',table_id:null,items:[{product_id:pr.id,qty:2}]},c.token)).body;
+console.log('held:',o.receipt_no);
+const ap=(await P('/api/auth/verify-manager',{pin:'2222'},c.token)).body;
+const v=await P(`/api/orders/${o.id}/void`,{reason:'العميل غيّر رأيه'},c.token,{'X-Manager-Approval':ap.approval_token});
+console.log('void:',v.code,v.body.status);
+const vd=await fetch(B+'/api/kitchen/voided',{headers:{Authorization:'Bearer '+c.token}}).then(r=>r.json());
+console.log('voided feed:',vd.length,vd[0]?.receipt_no);

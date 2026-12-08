@@ -1,0 +1,26 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4601';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const login=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'general-manager', pin:'1111',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},login);
+await page.reload({waitUntil:'networkidle0'});await sleep(1500);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الطاولات'))?.click();});
+await sleep(1800);
+await page.evaluate(()=>document.querySelector('.table-card.occupied')?.click());
+await sleep(1500);
+const lbl=await page.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].pop();const b=[...m.querySelectorAll('button')].find(x=>(x.textContent||'').includes('نقل لطاولة تانية'));return b?b.textContent.trim():'MISSING'});
+console.log('move button label:',lbl);
+await page.screenshot({path:'/downloads/ui-14-order-modal-move.png'});
+await page.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].pop();[...m.querySelectorAll('button')].find(b=>(b.textContent||'').includes('نقل لطاولة تانية'))?.click();});
+await sleep(1000);
+await page.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].pop();[...m.querySelectorAll('button')].find(b=>(b.textContent||'').includes('طاولة'))?.click();});
+await sleep(1200);
+const pinShown=await page.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].pop();return m?(m.textContent||'').includes('صلاحية مدير'):false});
+console.log('manager pin modal shown:',pinShown);
+await page.screenshot({path:'/downloads/ui-15-move-pin.png'});
+for(const d of '2222'){await page.evaluate(d=>{const m=[...document.querySelectorAll('.modal')].pop();[...m.querySelectorAll('button')].find(x=>(x.textContent||'').trim()===d)?.click();},d);await sleep(300);}
+await sleep(2200);
+await page.screenshot({path:'/downloads/ui-16-moved.png'});
+await browser.close();console.log('done');

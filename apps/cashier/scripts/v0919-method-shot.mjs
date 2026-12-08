@@ -1,0 +1,22 @@
+import puppeteer from 'puppeteer-core';
+const B='http://localhost:4601';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const login=await(await fetch(B+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username: 'general-manager', pin:'1111',branch:'b1'})})).json();
+const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const page=await browser.newPage();await page.setViewport({width:760,height:1150});
+await page.goto(B,{waitUntil:'networkidle0'});
+await page.evaluate(u=>{localStorage.setItem('fh-theme','light');sessionStorage.setItem('fh-user',JSON.stringify(u));},login);
+await page.reload({waitUntil:'networkidle0'});await sleep(2000);
+await page.evaluate(()=>{[...document.querySelectorAll('.nav-btn')].find(n=>(n.textContent||'').includes('الكاشير'))?.click();});await sleep(2000);
+await page.evaluate(()=>{[...document.querySelectorAll('.cat-chip')].filter(c=>/أسماك/.test(c.textContent||''))[0]?.click();});
+await sleep(1500);
+await page.evaluate(()=>{document.querySelector('.product-tile')?.click();});
+await sleep(1200);
+const ins=await page.$$('.modal input');
+console.log('weight inputs:',ins.length);
+if(ins.length>=2){await ins[0].click({clickCount:3});await ins[0].type('360');await ins[1].click();await ins[1].type('0.94');await ins[1].press('Enter');await sleep(1200);}
+console.log('method modal:',await page.evaluate(()=>document.querySelector('.modal')?.textContent?.includes('التسوية')));
+await page.screenshot({path:'/downloads/v0919-method-modal.png'});
+await page.evaluate(()=>{[...document.querySelectorAll('.modal .cat-chip')].find(c=>(c.textContent||'').includes('تسوية خاصة'))?.click();});
+await sleep(800);
+await page.screenshot({path:'/downloads/v0919-method-special.png'});
+await browser.close();console.log('done');

@@ -1,0 +1,26 @@
+// Starts its own servers on :3004 with temporary keys/db.
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
+let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ks-')),db=path.join(dir,'k.db'),B='http://localhost:3004';
+const mk=()=>'fhk_'+crypto.randomBytes(24).toString('hex');const K={owner:mk(),cashier:mk(),ordering:mk(),hr:mk()};
+for(const s in K)fs.writeFileSync(path.join(dir,'cost-'+s+'.key'),K[s]+'\n');
+let out='';const start=env=>new Promise(r=>{const p=spawn('node',['server.js'],{env:{...process.env,PORT:'3004',COST_DB:db,COST_NO_AUTO_BACKUP:'1',...env}});p.stdout.on('data',d=>out+=d);p.stderr.on('data',d=>out+=d);setTimeout(()=>r(p),2000)});
+const stop=p=>new Promise(r=>{p.on('exit',r);p.kill('SIGTERM');setTimeout(r,2500)});
+const get=(k,u)=>fetch(B+u,{headers:{'x-fh-key':k}});
+(async()=>{let p=await start({COST_KEYS_DIR:dir});
+ok('owner key from file works on /api/targets',(await get(K.owner,'/api/targets')).status==200);
+ok('cashier key does not reach /api/targets',(await get(K.cashier,'/api/targets')).status==403);
+ok('wrong key refused',(await get('fhk_'+'0'.repeat(48),'/api/targets')).status==401);
+ok('startup log names sources but never the key',/registered for: owner/.test(out)&&!Object.values(K).some(k=>out.includes(k)));
+await stop(p);
+p=await start({COST_KEYS_DIR:dir});ok('after restart (re-seed) key still works',(await get(K.owner,'/api/targets')).status==200);
+const lg=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const ck={cookie:'fh_sess_cost='+lg.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+const rot=await (await fetch(B+'/api/keys/rotate',{method:'POST',headers:{...ck,'x-requested-with':'cost-app','x-idempotency-key':crypto.randomUUID()},body:JSON.stringify({source:'owner'})})).json();
+ok('owner can rotate',!!rot.key);await stop(p);
+p=await start({COST_KEYS_DIR:dir});
+ok('restart does NOT bring back the old file key after rotation',(await get(K.owner,'/api/targets')).status==401);
+ok('rotated key still works',(await get(rot.key,'/api/targets')).status==200);await stop(p);
+fs.writeFileSync(path.join(dir,'cost-hr.key'),'short');fs.rmSync(db,{force:true});out='';
+p=await start({COST_KEYS_DIR:dir});ok('bad-format key ignored',/hr ignored/.test(out)&&(await get('short','/api/targets')).status==401);
+ok('fresh DB re-registers the others',(await get(K.owner,'/api/targets')).status==200);await stop(p);
+fs.rmSync(dir,{recursive:true,force:true});process.exit(fail?1:0)})();

@@ -1,0 +1,11 @@
+const B='http://localhost:3003';let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+(async()=>{const l=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const o={cookie:'fh_sess_cost='+l.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+const d=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});const r=await fetch(B+'/api/variance-analysis?from='+d+'&to='+d,{headers:{...o,...X()}});const j=await r.json();
+ok('endpoint 200 with rows,totals,formula',r.status==200&&Array.isArray(j.rows)&&j.totals&&j.formula&&j.suggestion_only===true);
+ok('labelled demo/estimate',j.estimated===true&&typeof j.demo=='boolean');
+ok('each row has cause and one-sentence explanation',j.rows.every(x=>x.cause&&x.cause_ar&&typeof x.sentence=='string'));
+ok('sorted by variance_cost desc',j.rows.every((x,i)=>i==0||j.rows[i-1].variance_cost>=x.variance_cost));
+const r2=await fetch(B+'/api/variance-analysis?from=2020-01-01&to=2020-01-02',{headers:{...o,...X()}});const j2=await r2.json();ok('empty period: zero rows, no crash',r2.status==200&&j2.rows.length==0&&j2.totals.variance_cost===0);
+ok('anon blocked',(await fetch(B+'/api/variance-analysis')).status==401);
+process.exit(fail?1:0)})();

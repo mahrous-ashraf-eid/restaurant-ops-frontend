@@ -1,0 +1,20 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--lang=ar'] });
+const p = await b.newPage();
+await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1.5 });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const u = await fetch('http://localhost:4600/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'manager', pin: '2222', branch: 'b1' }) }).then(r => r.json());
+await p.goto('http://localhost:4600', { waitUntil: 'networkidle0' });
+await p.evaluate(u => sessionStorage.setItem('fh-user', JSON.stringify(u)), u);
+await p.reload({ waitUntil: 'networkidle0' });
+await sleep(1200);
+const before = await p.evaluate(() => document.documentElement.dataset.theme);
+await p.evaluate(() => document.querySelector('.theme-toggle')?.click());
+await sleep(400);
+const after = await p.evaluate(() => ({ theme: document.documentElement.dataset.theme, stored: localStorage.getItem('fh-theme') }));
+console.log('before:', before, '→ after click:', JSON.stringify(after));
+// zoom sidebar footer for the shot
+await p.evaluate(() => { document.querySelector('.sidebar')?.scrollIntoView(); window.scrollTo(0, document.body.scrollHeight); });
+await p.screenshot({ path: 'shots/p9-toggle.png', clip: { x: 1150, y: 550, width: 290, height: 350 } });
+await b.close();
+console.log('done');

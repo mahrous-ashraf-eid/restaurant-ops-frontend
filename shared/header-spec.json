@@ -1,0 +1,53 @@
+{
+  "group": "corner",
+  "side": "left",
+  "direction": "rtl",
+  "order": [
+    "bell",
+    "branch",
+    "assistant",
+    "mode",
+    "lang"
+  ],
+  "labels_ar": {
+    "bell": "الإشعارات",
+    "branch": "الفرع",
+    "assistant": "المساعد الذكي",
+    "mode": "المظهر",
+    "lang": "اللغة"
+  },
+  "selectors": {
+    "bell": [
+      "#bellBtn",
+      ".w2-bell",
+      ".bell-btn",
+      ".tt-btn.bell-btn"
+    ],
+    "branch": [
+      ".fh-brchip",
+      ".fh-br",
+      ".w2-sel-branch",
+      ".top-branch"
+    ],
+    "assistant": [
+      "[data-fh-assist]",
+      ".fh-assist"
+    ],
+    "mode": [
+      "[data-fh-mode]",
+      ".theme-toggle"
+    ],
+    "lang": [
+      "[data-fh-lang]",
+      ".flag-btn"
+    ]
+  },
+  "containers": [
+    ".fh-corner",
+    ".fh-corner-inline",
+    ".fh-corner-c",
+    ".w2-acts",
+    "#fhCorner"
+  ],
+  "note": "الترتيب من اليمين للشمال: الإشعارات ← الفرع ← المساعد الذكي ← المظهر ← اللغة. المصدر الوحيد للحقيقة: shared/header-spec.json — كل تطبيق من السبعة لازم يرسم الخمسة عناصر في صف واحد بالترتيب ده. مفيش استثناءات: أي عنصر ناقص = FAIL برسالة «ناقص: <اسم العنصر>»، وأي ترتيب مختلف = FAIL. المساعد جزء من الكورنر — ممنوع زرار عايم تاني لنفس الوظيفة."
+}

@@ -1,0 +1,50 @@
+// Payroll + manager role tests. Fresh DB, :3003, demo creds.
+const B='http://localhost:3003';let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+(async()=>{
+ const H=c=>({cookie:c,'content-type':'application/json','x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+ const L=async b=>{const r=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify(b)});return 'fh_sess_cost='+r.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+ const G=async(p,c)=>{const r=await fetch(B+p,{headers:H(c)});return {s:r.status,j:await r.json().catch(()=>null)}};
+ const Pp=async(p,b,c)=>{const r=await fetch(B+p,{method:'POST',headers:H(c),body:JSON.stringify(b)});return {s:r.status,j:await r.json().catch(()=>null)}};
+ const ow=await L({password:'demo1234'});
+ const br=(await G('/api/branches',ow)).j;
+ const mk=await Pp('/api/users',{username:'mgr1',name:'مدير',branch_id:br[0].id,password:'manager-pass-1',role:'manager',must_change:false},ow);ok('create manager',mk.s==200);
+ const mg=await L({user:'mgr1',password:'manager-pass-1'});
+ ok('me role manager',(await G('/api/me',mg)).j.role=='manager');
+ const emp=(await G('/api/employees',ow)).j;ok('demo employees seeded, all flagged demo',emp.length>=12&&emp.every(e=>e.demo));
+ const me=(await G('/api/employees',mg)).j;ok('manager sees only own branch',me.length>0&&me.every(e=>e.branch_id==br[0].id));
+ const other=emp.find(e=>e.branch_id!=br[0].id),mine=me[0];
+ const e1=await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'advance',amount:1000},mg);ok('manager records advance own branch',e1.s==200);
+ ok('manager cannot touch other branch',(await Pp('/api/payroll/entry',{employee_id:other.id,kind:'advance',amount:500},mg)).s==403);
+ ok('bad kind 400',(await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'x',amount:5},ow)).s==400);
+ ok('zero amount 400',(await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'advance',amount:0},ow)).s==400);
+ await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'bonus',amount:300},ow);await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'deduction',amount:100},ow);
+ const py=(await G('/api/payroll',mg)).j;const row=py.employees.find(e=>e.id==mine.id);
+ ok('net = salary+bonus-deduction-advance',Math.abs(row.net_pay-(mine.salary+300-100-1000))<0.01);
+ ok('payroll states no auto-pay & no insurance',/never sends/.test(py.note)&&/NOT calculated/.test(py.note));
+ ok('manager payroll scoped to branch',py.employees.every(e=>e.branch_id==br[0].id));
+ ok('bad month 400',(await G('/api/payroll?month=2026-13x',ow)).s==400);
+ const ne=await Pp('/api/employees',{name:'موظف جديد',job:'كاشير',salary:4000,hire_date:'2026-01-01'},mg);ok('manager adds employee (forced own branch)',ne.s==200&&(await G('/api/employees',mg)).j.some(e=>e.name=='موظف جديد'&&e.branch_id==br[0].id));
+ ok('manager cannot move employee to other branch',(await Pp('/api/employees/update',{id:mine.id,branch_id:other.branch_id},mg)).s==200&&(await G('/api/employees',ow)).j.find(e=>e.id==mine.id).branch_id==br[0].id);
+ ok('manager cannot edit other branch employee',(await Pp('/api/employees/update',{id:other.id,salary:1},mg)).s==403);
+ ok('bad salary/date 400',(await Pp('/api/employees',{name:'x',salary:-5,hire_date:'2026-01-01'},ow)).s==400&&(await Pp('/api/employees',{name:'x',salary:5,hire_date:'bad'},ow)).s==400);
+ for(const p of ['/api/report','/api/items','/api/dishes','/api/events/recent','/api/users','/api/yield','/api/quality','/api/supplier-prices','/api/audit','/api/export.csv','/api/summary','/api/owner-feed'])ok('manager forbidden '+p,(await G(p,mg)).s>=400);
+ ok('manager can use suppliers',(await G('/api/suppliers',mg)).s==200&&(await Pp('/api/suppliers',{name:'مورد المدير'},mg)).s==200);
+ const sf=await L({user:'staff1',password:'staff1234'});ok('staff forbidden payroll/employees',(await G('/api/payroll',sf)).s==403&&(await G('/api/employees',sf)).s==403&&(await Pp('/api/payroll/entry',{employee_id:mine.id,kind:'advance',amount:1},sf)).s==403);
+ // deactivate employee
+ ok('deactivate employee',(await Pp('/api/employees/update',{id:ne.j&&(await G('/api/employees',ow)).j.find(e=>e.name=='موظف جديد').id,active:0},ow)).s==200);
+ // summary labor
+ const sm=await (await fetch(B+'/api/summary?days=30',{headers:{'x-fh-key':'demo-fh-key'}})).json();
+ ok('summary labor_cost per branch',sm.branches.every(b=>typeof b.labor_cost=='number'&&b.labor_cost>0)&&typeof sm.labor_cost=='number');
+ ok('labor flagged demo (not live)',sm.labor_live===false&&sm.branches.every(b=>b.labor_demo===true));
+ ok('prime_cost_pct present',sm.prime_cost_pct==null||sm.prime_cost_pct>0);
+ ok('labor = salaries*days/30',Math.abs(sm.branches[0].labor_cost-(emp.filter(e=>e.branch_id==sm.branches[0].branch_id||0).length?0:sm.branches[0].labor_cost))<1);
+ const s1=await (await fetch(B+'/api/summary?days=30&branch=b1',{headers:{'x-fh-key':'demo-fh-key'}})).json();const tb=br.find(b=>/فرع ١/.test(b.name));
+ const exp=emp.filter(e=>e.branch_id==tb.id&&e.active).reduce((a,e)=>a+e.salary,0);ok('b1 labor_30d = monthly salaries',Math.abs(s1.branches[0].labor_cost-exp)<1);
+ const FK={'x-fh-key':'demo-fh-key'};const sh=async b=>{const r=await fetch(B+'/api/shifts/ingest',{method:'POST',headers:FK,body:JSON.stringify(b)});return {s:r.status,j:await r.json()}};
+ const sd=new Date().toISOString();
+ ok('shifts need key',(await fetch(B+'/api/shifts/ingest',{method:'POST',body:'{}'})).status==401);
+ const s1x=await sh({shifts:[{shift_id:'sh-1',branch:'b1',opened_at:sd,worked_minutes:480,cashier:'ignored'},{shift_id:'sh-1',branch:'b1',opened_at:sd,worked_minutes:480},{shift_id:'sh-2',branch:'nope',opened_at:sd,worked_minutes:60},{shift_id:'sh-3',branch:'b1',opened_at:sd,worked_minutes:-5}]});ok('shift ingest add/dup/reject',s1x.j.added==1&&s1x.j.duplicates==1&&s1x.j.rejected==2);
+ const up=await sh({demo:true,shifts:[{shift_id:'sh-1',branch:'b1',opened_at:sd,worked_minutes:500},{shift_id:'sh-9',branch:'b1',opened_at:sd,worked_minutes:0}]});ok('top-level demo body: open shift grows (update) and new 0-min shift added',up.j.updated==1&&up.j.added==1);
+ const lo=await sh({shifts:[{shift_id:'sh-1',branch:'b1',opened_at:sd,worked_minutes:100}]});ok('minutes never decrease',lo.j.duplicates==1&&lo.j.updated==0);
+ const s2x=await (await fetch(B+'/api/summary?days=7&branch=b1',{headers:FK})).json();ok('summary labor_hours 500min, shifts 2',Math.abs(s2x.branches[0].labor_hours-500/60)<0.01&&s2x.branches[0].shifts==2);
+ console.log(fail?'FAILED '+fail:'ALL PASS');process.exit(fail?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,18 @@
+const B='http://localhost:3003';let fail=0;const ok=(n,c)=>{console.log(c?'PASS':'FAIL',n);if(!c)fail++};
+const X=()=>({'x-requested-with':'cost-app','x-idempotency-key':require('crypto').randomUUID()});
+(async()=>{const l=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({password:'demo1234'})});const o={cookie:'fh_sess_cost='+l.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+const P=(c,p,b)=>fetch(B+p,{method:'POST',headers:{...c,...X()},body:JSON.stringify(b)});
+const ok1=(await (await P(o,'/api/keys/rotate',{source:'owner'})).json()).key,cash=(await (await P(o,'/api/keys/rotate',{source:'cashier'})).json()).key;
+const KG=(k)=>fetch(B+'/api/targets',{headers:{'x-fh-key':k}}),KP=(k,b)=>fetch(B+'/api/targets',{method:'POST',headers:{'x-fh-key':k},body:JSON.stringify(b)});
+let r=await KG(ok1);let j=await r.json();ok('owner key reads targets with defaults/ranges/labels',r.status==200&&j.global.food_cost_pct>0&&j.ranges&&j.labels_ar);
+ok('cashier key denied',(await KG(cash)).status==403);
+r=await KP(ok1,{global:{labor_pct:0.28,waste_pct_max:0.02},branches:{b1:{food_cost_pct:0.3}}});j=await r.json();ok('owner key sets global + branch target',r.status==200&&j.global.labor_pct==0.28&&j.branches.b1.food_cost_pct==0.3);
+j=await (await KG(ok1)).json();ok('values persisted',j.global.labor_pct==0.28&&j.global.waste_pct_max==0.02&&j.branches.b1.food_cost_pct==0.3);
+r=await KP(ok1,{global:{labor_pct:5,bogus:1},branches:{nowhere:{labor_pct:0.2}}});j=await r.json();ok('invalid values/unknown fields/branch -> 422 with errors, nothing changed',r.status==422&&j.ok===0&&j.errors.length==3&&(await (await KG(ok1)).json()).global.labor_pct==0.28);
+r=await KP(ok1,{global:{food_cost_pct:0.35}});j=await (await fetch(B+'/api/targets',{headers:o})).json();ok('owner session can read; food cost target synced',j.global.food_cost_pct==0.35);
+r=await KP(ok1,{branches:{b1:null}});j=await r.json();ok('branch override removed with null',!j.branches.b1);
+r=await fetch(B+'/api/targets',{method:'POST',headers:o,body:JSON.stringify({global:{labor_pct:0.3}})});ok('session POST without CSRF header refused',r.status==401||r.status==403);
+const stf=await fetch(B+'/api/login',{method:'POST',body:JSON.stringify({user:'staff1',password:'staff1234'})});const sc={cookie:'fh_sess_cost='+stf.headers.get('set-cookie').match(/fh_sess_cost=([a-f0-9]+)/)[1]};
+ok('staff session cannot read targets',(await fetch(B+'/api/targets',{headers:sc})).status==401);
+ok('anon 401',(await fetch(B+'/api/targets')).status==401);
+process.exit(fail?1:0)})();

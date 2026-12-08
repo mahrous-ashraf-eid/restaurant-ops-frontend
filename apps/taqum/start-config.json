@@ -1,0 +1,14 @@
+{
+ "name": "Taqum HR",
+ "port": 4700,
+ "cmd": [
+  "node",
+  "server.js"
+ ],
+ "install": true,
+ "minNode": [
+  22,
+  5
+ ],
+ "env": {}
+}

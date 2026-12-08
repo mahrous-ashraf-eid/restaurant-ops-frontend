@@ -1,0 +1,21 @@
+{
+  "name": "restaurant-ops-mobile",
+  "version": "0.3.0",
+  "private": true,
+  "description": "تقوم — غلاف أندرويد عبر Capacitor (نسخة تجريبية — بيانات غير حقيقية)",
+  "scripts": {
+    "sync": "cap sync android",
+    "open": "cap open android",
+    "run": "cap run android"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طاقم — الموارد البشرية | نور البحر</title>
+<link rel="stylesheet" href="/shared/fh-ui.css?v=27">
+<link rel="stylesheet" href="/styles.css?v=hub1">
+<link rel="icon" href="/icons/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0e7a4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="طاقم">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/fh-tokens.css">
+</head>
+<body>
+<div id="app"><div class="empty" style="padding-top:30vh"><div class="big">🐟</div>جاري تحميل طاقم…</div></div>
+<div class="toast-wrap" id="toasts"></div>
+<script src="/vendor/simplewebauthn.js" onerror="window.__noWebAuthnLib=true"></script>
+<script src="/shared/fh-ui.js?v=26" data-fh-app="taqum"></script>
+<script src="/js/icons.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/screens-people.js"></script>
+<script src="/js/screens-time.js"></script>
+<script src="/js/screens-roster.js"></script>
+<script src="/js/settings-schema.js"></script>
+<script src="/js/settings-ui.js"></script>
+<script src="/js/screens-money.js"></script>
+<script src="/js/screens-tips.js"></script>
+<script src="/js/screens-req.js"></script>
+<script src="/js/screens-analytics.js"></script>
+<script src="/js/screens-swaps.js"></script>
+<script src="/js/screens-help.js"></script>
+<script src="/vendor/qrcode.min.js"></script>
+<script src="/js/screens-my.js"></script>
+<script src="/js/nowrap-codes.js"></script>
+<script>App.boot();</script>
+<script src="/ai-corner.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});</script>
+<script>
+(function(){function ck(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):null}
+function host(){var b=document.body;if(!b)return null;for(var i=0;i<b.children.length;i++){var el=b.children[i],t=el.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='LINK'||el.id==='demoBar')continue;var p=getComputedStyle(el).position;if(p==='fixed'||p==='absolute')continue;return el}return null}
+function keep(){if(ck('fh_demo')!=='1'||document.getElementById('demoBar')||!document.body)return;var d=document.createElement('div');d.id='demoBar';d.textContent='نسخة تجريبية: الأرقام والأسماء دي للتجربة بس مش بيانات المطعم الحقيقية';d.style.cssText='background:#F6E7B4;color:#5a4300;text-align:center;font-size:var(--fh-fs-13);padding:6px 8px;margin:0 0 8px;border-radius:var(--fh-r-btn)';var h=host();if(h&&h.parentNode)h.parentNode.insertBefore(d,h);else document.body.insertBefore(d,document.body.firstChild);var top=0;[].forEach.call(document.body.querySelectorAll('header,nav,div'),function(el){var cs=getComputedStyle(el);if(cs.position!=='fixed'&&cs.position!=='sticky'&&cs.position!=='absolute')return;var r=el.getBoundingClientRect();if(r.height>20&&r.top<=60&&r.width>window.innerWidth*0.4&&r.bottom>top&&r.bottom<220)top=r.bottom});var br=d.getBoundingClientRect();if(top>0&&br.top<top)d.style.marginTop=Math.round(top-br.top+6)+'px';var br2=d.getBoundingClientRect();if(top>0&&br2.top<top){d.style.position='relative';d.style.top=Math.round(top-br2.top+6)+'px'}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',keep);else keep();var n=0,t=setInterval(function(){keep();if(++n>20)clearInterval(t)},800)})();
+</script>
+<script src="/fh-session-guard.js" defer></script></body>
+</html>

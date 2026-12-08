@@ -1,0 +1,62 @@
+// Business day = from the last close to the next close (not the calendar date). Run: DB_PATH=<fresh seeded db> PORT=4650 node server/index.js, then DB_PATH=<same> node tests/dayclose-midnight.mjs
+import Database from 'better-sqlite3';
+import { zTicket, decodeCP1256, toVisual } from '../server/escpos.js';
+const B = 'http://localhost:4650/api'; const H = (t) => ({ 'content-type': 'application/json', authorization: 'Bearer ' + t });
+const api = async (m, p, t, b) => { const r = await fetch(B + p, { method: m, headers: H(t), body: b ? JSON.stringify(b) : undefined }); let j = null; try { j = await r.json(); } catch (_) {} return { s: r.status, j }; };
+let pass = 0, tot = 0; const ok = (n, c, d = '') => { tot++; if (c) pass++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + d)); };
+const db = new Database(process.env.DB_PATH);
+const tok = (await api('POST', '/auth/login', null, { username: 'owner', password: 'demo-owner-123', branch: 'b3' })).j.token;
+const fmt = (d) => { const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+const M = new Date(); M.setHours(0, 0, 0, 0); // last local midnight
+const at = (mins) => fmt(new Date(M.getTime() + mins * 60000));
+const prods = (await api('GET', '/products', tok)).j; const p = (prods.products || prods).find((x) => !x.daily_price && x.price > 0);
+const tables = (await api('GET', '/tables', tok)).j; const tb = (tables.tables || tables)[0];
+await api('POST', '/shifts/open', tok, { cashier_name: 'ليلي', opening_cash: 100 });
+const mk = async (type, method, qty) => { const body = { order_type: type, items: [{ product_id: p.id, qty }] }; if (type === 'dine_in') body.table_id = tb.id; const o = (await api('POST', '/orders', tok, body)).j; const id = o.id ?? o.order.id, t = o.total ?? o.order.total; const r = await api('POST', `/orders/${id}/pay`, tok, { payments: [{ method, amount: t }] }); return { id, t, s: r.s }; };
+const A = await mk('dine_in', 'cash', 2), Bo = await mk('takeaway', 'instapay', 1), C = await mk('delivery', 'vodafone_cash', 1);
+ok('3 orders paid', [A, Bo, C].every((x) => x.s === 200 || x.s === 201), JSON.stringify([A.s, Bo.s, C.s]));
+// simulate a shift that started before midnight and kept selling after it
+const sh = db.prepare("SELECT id FROM shifts WHERE status='open' AND branch='b3'").get().id;
+db.prepare('UPDATE shifts SET opened_at=? WHERE id=?').run(at(-180), sh);
+const back = (id, when) => { db.prepare('UPDATE orders SET paid_at=?, created_at=? WHERE id=?').run(when, when, id); db.prepare('UPDATE payments SET created_at=? WHERE order_id=?').run(when, id); };
+back(A.id, at(-30)); back(Bo.id, at(40)); back(C.id, at(55));
+const total = A.t + Bo.t + C.t;
+const hs = (await api('GET', '/home/summary', tok)).j;
+ok('home summary after midnight still counts the pre-midnight order (same business day)', hs.today_orders === 3 && Math.abs(hs.today_sales - total) < 0.01, JSON.stringify(hs.today_orders));
+const rs = (await api('GET', '/reports/summary?branch=b3', tok)).j;
+ok('reports default period = open business day', rs.totals ? rs.totals.orders === 3 : JSON.stringify(rs).includes('"orders":3'), JSON.stringify(rs.totals));
+ok('shift close then preview', (await api('POST', '/shifts/close', tok, { closing_cash: 100 + A.t })).s === 200);
+const pv = (await api('GET', '/day-close/preview', tok)).j;
+const z = pv.z;
+ok('preview ready to close', pv.can_close && !pv.closed, JSON.stringify(pv.blockers));
+ok('Z has all 3 orders across midnight', z.orders === 3 && Math.abs(z.net_sales - total) < 0.01);
+ok('business date = day of first order (yesterday), not today', z.date === at(-30).slice(0, 10) && z.date !== at(60).slice(0, 10), z.date);
+ok('payments sum == net sales (no refunds in this window)', z.pay_total === z.net_sales && Object.entries(z.by_method).filter(([k]) => !k.startsWith('refund_')).reduce((a, [, v]) => a + v, 0) === z.net_sales, JSON.stringify({ pay_total: z.pay_total, net: z.net_sales }));
+ok('cash control closes: opening + cash_in + settled - collect - payout - expenses == expected', z.cash.expected === 2000 && z.cash.counted === 2000 && z.cash_variance === 0, JSON.stringify(z.cash));
+ok('payment split cash/instapay/vodafone', z.by_method.cash === A.t && z.by_method.instapay === Bo.t && z.by_method.vodafone_cash === C.t, JSON.stringify(z.by_method));
+ok('types: 1 dine-in, 1 takeaway, 1 delivery with totals', z.by_order_type.dine_in.count === 1 && z.by_order_type.takeaway.count === 1 && z.by_order_type.delivery.count === 1 && z.by_order_type.dine_in.total === A.t, JSON.stringify(z.by_order_type));
+ok('tables count 1', z.tables_count === 1);
+const it = z.items.find((i) => i.name); const sumQty = z.items.reduce((s, i) => s + i.qty, 0);
+ok('per-item qty = 4 (2+1+1) for one product', z.items.length === 1 && sumQty === 4 && it.value > 0, JSON.stringify(z.items));
+const ticket = decodeCP1256(zTicket(z, 1, 'فرع ٤'));
+ok('thermal ticket bytes contain total, split, tables and item (decoded; NOT tried on a real printer)', ticket.includes(toVisual('تقرير إغلاق اليوم')) && ticket.includes(total.toFixed(2)) && ticket.includes(toVisual(it.name)) && /Z #1/.test(ticket));
+const cl = await api('POST', '/day-close', tok, {});
+ok('close succeeds', cl.s === 201 && cl.j.seq === 1 && cl.j.print.mode === 'thermal', JSON.stringify(cl.j && cl.j.print));
+const hs2 = (await api('GET', '/home/summary', tok)).j;
+ok('after close the new day starts empty', hs2.today_orders === 0 && hs2.today_sales === 0);
+ok('writes locked while closed (423)', (await api('POST', '/orders', tok, { order_type: 'takeaway', items: [{ product_id: p.id, qty: 1 }] })).s === 423);
+ok('second close refused', (await api('POST', '/day-close', tok, {})).s === 409);
+ok('A4 print page served', (await fetch(B + `/day-close/${cl.j.id}/print`, { headers: H(tok) })).headers.get('content-type').includes('html'));
+await new Promise((r) => setTimeout(r, 1200)); // timestamps have 1-second precision
+// next business day: opening a shift unlocks, new sales belong only to the new window
+ok('opening a shift after close starts a new day', (await api('POST', '/shifts/open', tok, { cashier_name: 'صباح', opening_cash: 0 })).s === 201);
+const N = await mk('takeaway', 'cash', 1);
+ok('new-day sale accepted', N.s === 200 || N.s === 201);
+const hs3 = (await api('GET', '/home/summary', tok)).j;
+ok('new day shows only its own sale', hs3.today_orders === 1 && Math.abs(hs3.today_sales - N.t) < 0.01);
+await api('POST', '/shifts/close', tok, { closing_cash: N.t });
+const cl2 = await api('POST', '/day-close', tok, {});
+ok('second close covers only the new window, seq increments', cl2.s === 201 && cl2.j.z.orders === 1 && cl2.j.z.net_sales === N.t && cl2.j.seq >= 1, JSON.stringify(cl2.j && cl2.j.z && cl2.j.z.orders));
+const ro = await api('POST', '/day-close/reopen', tok, { reason: 'اختبار' });
+ok('reopen works', ro.s === 200);
+console.log(`${pass} ناجح من ${tot}`); process.exit(pass === tot ? 0 : 1);

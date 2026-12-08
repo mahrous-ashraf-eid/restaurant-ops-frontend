@@ -1,0 +1,14 @@
+{
+ "name": "Nour El Bahr Cost",
+ "port": 3003,
+ "cmd": [
+  "node",
+  "backend/server.js"
+ ],
+ "install": false,
+ "minNode": [
+  22,
+  5
+ ],
+ "env": {}
+}
